@@ -40,8 +40,8 @@ export function ScheduleVisitModal({ property, isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forest-dark/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-heritage-xl max-w-md w-full p-6 shadow-modal border border-softgrey-border relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white rounded-heritage-xl max-w-md w-full p-6 shadow-modal border border-brass/40 relative">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-charcoal-muted hover:text-charcoal p-2 rounded-heritage min-h-[44px] min-w-[44px] flex items-center justify-center"
@@ -50,28 +50,28 @@ export function ScheduleVisitModal({ property, isOpen, onClose, onSuccess }) {
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2.5 mb-4 text-forest">
-          <div className="p-2 rounded-heritage bg-emerald/10 text-emerald">
-            <Calendar className="w-5 h-5" />
+        <div className="flex items-center gap-2.5 mb-4">
+          <div className="p-2.5 rounded-heritage bg-burgundy/10 text-burgundy">
+            <Calendar className="w-5 h-5 text-brass-text" />
           </div>
           <div>
-            <h2 className="text-lg font-bold">Schedule Property Visit</h2>
-            <p className="text-xs text-charcoal-muted">{property.title}</p>
+            <h2 className="font-serif font-bold text-lg text-walnut">Schedule Property Visit</h2>
+            <p className="text-xs text-charcoal-muted truncate max-w-[280px]">{property.title}</p>
           </div>
         </div>
 
         {success ? (
           <div className="py-8 text-center space-y-3">
-            <CheckCircle2 className="w-12 h-12 text-semantic-success mx-auto" />
-            <h3 className="text-lg font-bold text-forest">Visit Confirmed!</h3>
-            <p className="text-sm text-charcoal-muted">
-              Scheduled for {proposedDate} ({proposedTimeSlot}). Details sent to landlord.
+            <CheckCircle2 className="w-12 h-12 text-olive mx-auto" />
+            <h3 className="font-serif font-bold text-lg text-walnut">Visit Confirmed!</h3>
+            <p className="text-xs text-charcoal-muted">
+              Scheduled for {proposedDate} ({proposedTimeSlot}). Walkthrough notification sent to landlord.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="p-3 bg-semantic-danger-bg text-semantic-danger rounded-heritage text-xs flex items-center gap-2">
+              <div className="p-3 bg-semantic-danger-bg text-semantic-danger border border-semantic-danger-border rounded-heritage text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -123,14 +123,14 @@ export function ScheduleVisitModal({ property, isOpen, onClose, onSuccess }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="btn-secondary flex-1 text-sm"
+                className="btn-secondary flex-1 text-xs"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary flex-1 text-sm"
+                className="btn-primary flex-1 text-xs"
               >
                 {loading ? 'Confirming...' : 'Confirm Walkthrough'}
               </button>
@@ -143,4 +143,3 @@ export function ScheduleVisitModal({ property, isOpen, onClose, onSuccess }) {
 }
 
 export default ScheduleVisitModal;
-

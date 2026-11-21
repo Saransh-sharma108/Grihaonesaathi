@@ -1,53 +1,64 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, MapPin, Building, Lock, ExternalLink } from 'lucide-react';
+import { ShieldCheck, MapPin, Building, Lock, ExternalLink, Heart } from 'lucide-react';
 import { LAUNCH_REGIONS } from '../../constants/regions';
 
 export function Footer() {
   return (
-    <footer className="bg-forest text-ivory pt-16 pb-12 border-t-4 border-gold">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="bg-walnut text-ivory pt-16 pb-12 border-t-2 border-brass/50 relative overflow-hidden">
+      {/* Subtle Jali Background Pattern in Footer */}
+      <div className="absolute inset-0 bg-jali opacity-5 pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand & Purpose */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-heritage bg-forest-dark border border-gold/40 flex items-center justify-center text-gold">
-                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M3 21h18" />
-                  <path d="M5 21V11a7 7 0 0 1 14 0v10" />
-                  <path d="M9 21V13a3 3 0 0 1 6 0v8" />
-                  <circle cx="12" cy="7" r="1" fill="#C6A66B" />
+              <div className="w-10 h-10 rounded-heritage bg-burgundy border border-brass/40 flex items-center justify-center text-ivory shadow-sm">
+                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M3 21h18" stroke="#B39562" strokeWidth="2" />
+                  <path d="M5 21V11a7 7 0 0 1 14 0v10" stroke="#F5F0E7" strokeWidth="1.8" />
+                  <path d="M9 21V13a3 3 0 0 1 6 0v8" stroke="#B39562" strokeWidth="1.6" />
+                  <circle cx="12" cy="7" r="1.2" fill="#B39562" />
                 </svg>
               </div>
-              <span className="font-display font-bold text-2xl tracking-wider text-ivory">
-                GRIHA SAATHI
-              </span>
+              <div>
+                <span className="font-serif font-bold text-2xl tracking-wider text-ivory">
+                  GRIHA SAATHI
+                </span>
+                <span className="block text-[10px] font-semibold text-brass tracking-widest uppercase">
+                  गृह साथी • INDIAN RENTAL PLATFORM
+                </span>
+              </div>
             </div>
-            <p className="text-sm text-ivory/80 leading-relaxed pr-6">
-              Griha Saathi (गृह साथी) is India’s dedicated digital rental ecosystem uniting renters and landlords through verified trust, recorded transparent negotiations, and official police verification assistance.
+            <p className="text-sm text-ivory/80 leading-relaxed pr-6 font-sans">
+              Griha Saathi connects renters and landlords through a transparent digital ecosystem. Discover verified rental homes, record rent negotiations, and initiate assisted tenant police verification through official state processes.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-forest-dark text-gold border border-gold/30">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-walnut-dark text-brass border border-brass/30">
                 <Lock className="w-3.5 h-3.5" />
                 DPDP Act 2023 Compliant
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-forest-dark text-emerald-light border border-emerald/40">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Official Police Verification Support
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-walnut-dark text-ivory border border-olive/50">
+                <ShieldCheck className="w-3.5 h-3.5 text-olive-light" />
+                State Police Verification Workflow
               </span>
             </div>
           </div>
 
           {/* Launch Regions */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-gold mb-4 flex items-center gap-2">
-              <MapPin className="w-4 h-4" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-brass mb-4 flex items-center gap-2 font-serif">
+              <MapPin className="w-4 h-4 text-brass" />
               Launch Regions
             </h3>
             <ul className="space-y-2 text-sm text-ivory/80">
               {LAUNCH_REGIONS.map((r) => (
-                <li key={r.code} className="hover:text-gold transition-colors">
-                  <Link to={`/search?state=${encodeURIComponent(r.name)}`}>
+                <li key={r.code}>
+                  <Link 
+                    to={`/search?state=${encodeURIComponent(r.name)}`}
+                    className="hover:text-brass transition-colors inline-block"
+                  >
                     {r.name}
                   </Link>
                 </li>
@@ -57,34 +68,39 @@ export function Footer() {
 
           {/* Navigation & Services */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-gold mb-4 flex items-center gap-2">
-              <Building className="w-4 h-4" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-brass mb-4 flex items-center gap-2 font-serif">
+              <Building className="w-4 h-4 text-brass" />
               Ecosystem
             </h3>
             <ul className="space-y-2 text-sm text-ivory/80">
               <li>
-                <Link to="/search" className="hover:text-gold transition-colors">
-                  Property Discovery
+                <Link to="/search" className="hover:text-brass transition-colors">
+                  Find Rental Properties
                 </Link>
               </li>
               <li>
-                <Link to="/map" className="hover:text-gold transition-colors">
+                <Link to="/map" className="hover:text-brass transition-colors">
                   Interactive Map Search
                 </Link>
               </li>
               <li>
-                <Link to="/renter/negotiations" className="hover:text-gold transition-colors">
-                  Rent Negotiation Hub
+                <Link to="/renter/negotiations" className="hover:text-brass transition-colors">
+                  Transparent Negotiations
                 </Link>
               </li>
               <li>
-                <Link to="/renter/verification" className="hover:text-gold transition-colors">
-                  Police Verification Portal
+                <Link to="/renter/verification" className="hover:text-brass transition-colors">
+                  Tenant Police Verification
                 </Link>
               </li>
               <li>
-                <Link to="/landlord/create-listing" className="hover:text-gold transition-colors">
-                  List Your Property
+                <Link to="/landlord/create-listing" className="hover:text-brass transition-colors">
+                  List Your Property (Free)
+                </Link>
+              </li>
+              <li>
+                <Link to="/design-system" className="hover:text-brass text-xs opacity-75 transition-colors">
+                  Design System Preview
                 </Link>
               </li>
             </ul>
@@ -92,79 +108,68 @@ export function Footer() {
 
           {/* Legal Honesty & State Portals */}
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-gold mb-4">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-brass mb-4 font-serif">
               State Police Portals
             </h3>
+            <p className="text-xs text-ivory/60 mb-3">
+              Official online verification systems supported across launch states:
+            </p>
             <ul className="space-y-2 text-xs text-ivory/70">
               <li>
                 <a
-                  href="https://delhipolice.gov.in/tenant_verification"
+                  href="https://delhipolice.gov.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-gold flex items-center gap-1"
+                  className="hover:text-brass flex items-center gap-1.5 transition-colors"
                 >
-                  Delhi Police Portal <ExternalLink className="w-3 h-3" />
+                  Delhi Police Tenant Portal
+                  <ExternalLink className="w-3 h-3 text-brass/70" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://harsamay.gov.in"
+                  href="https://haryanapolice.gov.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-gold flex items-center gap-1"
+                  className="hover:text-brass flex items-center gap-1.5 transition-colors"
                 >
-                  Haryana HarSamay <ExternalLink className="w-3 h-3" />
+                  Haryana HarSamay Portal
+                  <ExternalLink className="w-3 h-3 text-brass/70" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://saanjh.punjabpolice.gov.in"
+                  href="https://punjabpolice.gov.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-gold flex items-center gap-1"
+                  className="hover:text-brass flex items-center gap-1.5 transition-colors"
                 >
-                  Punjab Police SAANJH <ExternalLink className="w-3 h-3" />
+                  Punjab SAANJH Portal
+                  <ExternalLink className="w-3 h-3 text-brass/70" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://citizenportal.hppolice.gov.in"
+                  href="https://citizenportal-op.jkpolice.gov.in"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-gold flex items-center gap-1"
+                  className="hover:text-brass flex items-center gap-1.5 transition-colors"
                 >
-                  HP Police Portal <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://citizen.jkpolice.gov.in"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-gold flex items-center gap-1"
-                >
-                  J&K Police Khidmat <ExternalLink className="w-3 h-3" />
+                  J&K Police CCTNS Portal
+                  <ExternalLink className="w-3 h-3 text-brass/70" />
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Legal Disclaimer & Copyright */}
-        <div className="mt-12 pt-8 border-t border-forest-light/60 flex flex-col sm:flex-row items-center justify-between text-xs text-ivory/60 gap-4">
-          <p>
-            © {new Date().getFullYear()} Griha Saathi Technologies. All rights reserved. Built with Indian Architectural Heritage Aesthetics.
-          </p>
-          <div className="flex gap-6">
-            <Link to="/help" className="hover:text-gold transition-colors">
-              Help & Support FAQ
-            </Link>
-            <Link to="/help" className="hover:text-gold transition-colors">
-              Terms of Service (Draft)
-            </Link>
-            <Link to="/help" className="hover:text-gold transition-colors">
-              Privacy Policy (DPDP 2023)
-            </Link>
+        {/* Bottom Rule & Disclaimer */}
+        <div className="mt-12 pt-8 border-t border-ivory/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-ivory/60">
+          <p>© {new Date().getFullYear()} Griha Saathi (गृह साथी). All rights reserved. Crafted with architectural precision.</p>
+          <div className="flex items-center gap-6">
+            <Link to="/help" className="hover:text-brass transition-colors">Privacy Policy</Link>
+            <Link to="/help" className="hover:text-brass transition-colors">Terms of Service</Link>
+            <Link to="/help" className="hover:text-brass transition-colors">Help & Safety</Link>
           </div>
         </div>
       </div>
@@ -173,4 +178,3 @@ export function Footer() {
 }
 
 export default Footer;
-

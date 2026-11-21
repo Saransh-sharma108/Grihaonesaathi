@@ -51,15 +51,15 @@ export function NearbyPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="bg-white p-6 rounded-heritage-xl border border-softgrey-border shadow-card">
+      <div className="bg-white p-6 rounded-heritage-xl border border-softstone shadow-card">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-forest">
-              <Compass className="w-6 h-6 text-emerald" />
-              <h1 className="text-2xl font-bold font-display">Nearby Verified Properties</h1>
+            <div className="flex items-center gap-2">
+              <Compass className="w-6 h-6 text-burgundy" />
+              <h1 className="font-serif text-2xl font-bold text-walnut">Nearby Verified Properties</h1>
             </div>
             <p className="text-xs text-charcoal-muted mt-1 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald" />
+              <MapPin className="w-3.5 h-3.5 text-olive shrink-0" />
               <span>{locationStatus}</span>
             </p>
           </div>
@@ -69,16 +69,16 @@ export function NearbyPage() {
               onClick={requestBrowserLocation}
               className="btn-primary text-xs flex items-center gap-1.5"
             >
-              <Navigation className="w-4 h-4" />
+              <Navigation className="w-4 h-4 text-brass" />
               <span>Use My Device GPS</span>
             </button>
 
-            <div className="flex items-center gap-2 bg-ivory px-3 py-1.5 rounded-heritage border border-softgrey-border text-xs">
+            <div className="flex items-center gap-2 bg-ivory px-3 py-1.5 rounded-heritage border border-softstone text-xs">
               <label className="font-semibold text-charcoal">Radius:</label>
               <select
                 value={radiusKm}
                 onChange={(e) => setRadiusKm(Number(e.target.value))}
-                className="bg-transparent font-bold text-forest outline-none"
+                className="bg-transparent font-bold text-burgundy outline-none cursor-pointer"
               >
                 <option value="10">10 km</option>
                 <option value="25">25 km</option>
@@ -92,7 +92,7 @@ export function NearbyPage() {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-80 bg-softgrey animate-pulse rounded-heritage-lg" />
+            <div key={n} className="h-80 bg-white rounded-heritage-lg border border-softstone animate-pulse" />
           ))}
         </div>
       ) : properties.length > 0 ? (
@@ -100,8 +100,8 @@ export function NearbyPage() {
           {properties.map((p) => (
             <div key={p.id} className="relative">
               {p.distanceKm !== undefined && (
-                <div className="absolute top-2 left-2 z-10 bg-forest-dark/90 backdrop-blur-sm text-gold px-2.5 py-1 rounded-md text-xs font-bold shadow-md">
-                  📍 {p.distanceKm} km away
+                <div className="absolute top-2 left-2 z-20 bg-walnut/90 backdrop-blur-sm text-brass px-2.5 py-1 rounded-md text-xs font-bold shadow-md border border-brass/30">
+                  📍 ~{p.distanceKm} km away
                 </div>
               )}
               <PropertyCard property={p} />
@@ -109,10 +109,12 @@ export function NearbyPage() {
           ))}
         </div>
       ) : (
-        <div className="p-12 text-center bg-white rounded-heritage-lg border border-softgrey-border">
-          <AlertCircle className="w-12 h-12 text-charcoal-muted mx-auto mb-3" />
-          <h2 className="text-base font-bold text-forest">No properties within {radiusKm} km</h2>
-          <p className="text-xs text-charcoal-muted mt-1">Try increasing your search radius or exploring other cities.</p>
+        <div className="p-12 text-center bg-white rounded-heritage-lg border border-softstone space-y-3">
+          <AlertCircle className="w-12 h-12 text-brass mx-auto" />
+          <h2 className="font-serif text-lg font-bold text-walnut">No properties within {radiusKm} km</h2>
+          <p className="text-xs text-charcoal-muted max-w-sm mx-auto">
+            Try increasing your radius or exploring other cities in our launch regions.
+          </p>
         </div>
       )}
     </div>
@@ -120,4 +122,3 @@ export function NearbyPage() {
 }
 
 export default NearbyPage;
-

@@ -188,7 +188,11 @@ export function CreateListingPage() {
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold font-display text-forest">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="badge-burgundy text-[11px]">Landlord Workspace</span>
+          <span className="text-xs text-brass-text font-semibold">Listing Wizard</span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-bold font-serif text-walnut">
           List Your Rental Property
         </h1>
         <p className="text-xs sm:text-sm text-charcoal-muted mt-1">
@@ -197,14 +201,14 @@ export function CreateListingPage() {
       </div>
 
       {/* Stepper Progress Bar */}
-      <div className="bg-white p-4 rounded-heritage-lg border border-softgrey-border shadow-subtle">
+      <div className="bg-white p-4 rounded-heritage-lg border border-softstone shadow-subtle">
         <div className="flex items-center justify-between text-xs font-bold text-charcoal-muted mb-2">
           <span>Step {currentStep} of {STEPS.length}: {STEPS[currentStep - 1]}</span>
-          <span>{Math.round((currentStep / STEPS.length) * 100)}% Completed</span>
+          <span className="text-brass-text font-semibold">{Math.round((currentStep / STEPS.length) * 100)}% Completed</span>
         </div>
-        <div className="w-full bg-softgrey h-2 rounded-full overflow-hidden">
+        <div className="w-full bg-ivory h-2 rounded-full overflow-hidden border border-softstone">
           <div
-            className="bg-emerald h-full transition-all duration-300"
+            className="bg-burgundy h-full transition-all duration-300"
             style={{ width: `${(currentStep / STEPS.length) * 100}%` }}
           />
         </div>

@@ -113,13 +113,17 @@ export function LandlordVerificationPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-softstone">
         <div>
-          <h1 className="text-2xl font-bold font-display text-forest flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-emerald" />
+          <div className="flex items-center gap-2 mb-1">
+            <span className="badge-burgundy text-[11px]">Landlord Workspace</span>
+            <span className="text-xs text-brass-text font-semibold">Police Verification Assistance</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold font-serif text-walnut flex items-center gap-2">
+            <ShieldCheck className="w-6 h-6 text-olive" />
             <span>Tenant Police Verification Manager</span>
           </h1>
-          <p className="text-xs text-charcoal-muted mt-1">
+          <p className="text-xs sm:text-sm text-charcoal-muted mt-1">
             Initiate DPDP-compliant verification requests, track tenant consent, and submit official state portal references
           </p>
         </div>
@@ -127,7 +131,7 @@ export function LandlordVerificationPage() {
           onClick={() => setInitiateModalOpen(true)}
           className="btn-primary text-xs flex items-center gap-1.5 self-start sm:self-auto"
         >
-          <PlusCircle className="w-4 h-4" />
+          <PlusCircle className="w-4 h-4 text-brass" />
           <span>Initiate New Tenant Verification</span>
         </button>
       </div>

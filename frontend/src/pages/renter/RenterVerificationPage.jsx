@@ -97,34 +97,38 @@ export function RenterVerificationPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Page Header */}
       <div>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="badge-burgundy text-[11px]">DPDP Act 2023 Compliant</span>
+          <span className="text-xs text-brass-text font-semibold">Official State Police Workflow</span>
+        </div>
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-7 h-7 text-emerald" />
-          <h1 className="text-2xl sm:text-3xl font-bold font-display text-forest">
+          <ShieldCheck className="w-7 h-7 text-olive" />
+          <h1 className="text-2xl sm:text-3xl font-bold font-serif text-walnut">
             Tenant Police Verification Portal
           </h1>
         </div>
         <p className="text-xs sm:text-sm text-charcoal-muted mt-1">
-          Compliant with the Digital Personal Data Protection (DPDP) Act 2023 and official State Police procedures
+          Compliant with the Digital Personal Data Protection (DPDP) Act 2023 and official State Police procedures across North India
         </p>
       </div>
 
       {/* DPDP Legal Honesty Notice Card */}
-      <div className="bg-ivory border-2 border-emerald/30 p-5 rounded-heritage-xl shadow-subtle space-y-3">
-        <div className="flex items-center gap-2 text-forest font-bold text-sm">
-          <Lock className="w-4 h-4 text-emerald" />
+      <div className="bg-ivory border border-brass/50 p-5 rounded-heritage-xl shadow-subtle space-y-3 bg-jali">
+        <div className="flex items-center gap-2 text-walnut font-bold text-sm">
+          <Lock className="w-4 h-4 text-brass" />
           <span>DPDP Act 2023 & Aadhaar Privacy Safeguards</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-charcoal leading-relaxed">
-          <div className="p-3 bg-white rounded-heritage border border-softgrey-border">
-            <strong className="block text-forest mb-1">1. Purpose Limitation</strong>
+          <div className="p-3 bg-white rounded-heritage border border-softstone">
+            <strong className="block text-walnut mb-1">1. Purpose Limitation</strong>
             Identity proofs are collected strictly for authorized police verification submissions and are never shared with third-party advertisers.
           </div>
-          <div className="p-3 bg-white rounded-heritage border border-softgrey-border">
-            <strong className="block text-forest mb-1">2. Aadhaar Number Masking</strong>
+          <div className="p-3 bg-white rounded-heritage border border-softstone">
+            <strong className="block text-walnut mb-1">2. Aadhaar Number Masking</strong>
             In accordance with UIDAI regulations, full 12-digit Aadhaar numbers are never stored in plaintext. Only masked copies (XXXX-XXXX-1234) are accepted.
           </div>
-          <div className="p-3 bg-white rounded-heritage border border-softgrey-border">
-            <strong className="block text-forest mb-1">3. Official Verification Authority</strong>
+          <div className="p-3 bg-white rounded-heritage border border-softstone">
+            <strong className="block text-walnut mb-1">3. Official Verification Authority</strong>
             Griha Saathi assists in preparing and tracking your dossier. Official verification certificates are issued exclusively by the respective state police departments.
           </div>
         </div>

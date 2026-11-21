@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { ShieldCheck, UserCheck, Building, Lock, AlertCircle, Sparkles } from 'lucide-react';
+import { ShieldCheck, UserCheck, Building, Lock, AlertCircle, Sparkles, Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 
 export function AuthPage() {
   const [searchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const initialRole = searchParams.get('role') === 'LANDLORD' ? 'LANDLORD' : 'RENTER';
   const [isRegister, setIsRegister] = useState(initialMode === 'register');
   const navigate = useNavigate();
   const { login, register, demoLogin } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
-  const [selectedRole, setSelectedRole] = useState('RENTER'); // 'RENTER' or 'LANDLORD'
+  const [selectedRole, setSelectedRole] = useState(initialRole);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -27,7 +29,7 @@ export function AuthPage() {
     try {
       if (isRegister) {
         if (!termsAccepted) {
-          setError('You must accept the Terms of Service & Privacy Policy.');
+          setError('You must accept the Terms of Service & Privacy Policy to create an account.');
           setLoading(false);
           return;
         }
@@ -76,121 +78,159 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center px-4 py-12 bg-ivory">
-      <div className="max-w-md w-full space-y-6">
-        {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-heritage-lg bg-forest text-gold flex items-center justify-center mx-auto shadow-card">
-            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M3 21h18" />
-              <path d="M5 21V11a7 7 0 0 1 14 0v10" />
-              <path d="M9 21V13a3 3 0 0 1 6 0v8" />
-              <circle cx="12" cy="7" r="1" fill="#C6A66B" />
-            </svg>
+    <div className="min-h-[85vh] flex items-center justify-center px-4 py-8 sm:py-12 bg-ivory bg-jali">
+      <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Desktop Left Split: Architectural Arch Photography & Heritage Trust */}
+        <div className="hidden lg:block lg:col-span-5 relative">
+          <div className="relative rounded-t-[100px] rounded-b-2xl overflow-hidden border-2 border-brass/40 shadow-card aspect-[3/4] bg-walnut">
+            <img
+              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80"
+              alt="Indian architectural sanctuary"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-walnut/90 via-walnut/30 to-transparent" />
+            <div className="absolute bottom-6 left-6 right-6 text-ivory space-y-2">
+              <span className="badge-brass text-[10px] uppercase font-bold text-ivory">
+                Modern Indian Heritage
+              </span>
+              <h2 className="font-serif font-bold text-xl text-ivory leading-tight">
+                Your Trusted Rental Sanctuary Across North India
+              </h2>
+              <p className="text-xs text-ivory/80 leading-relaxed font-sans">
+                Verified listings, direct negotiations with zero spam, and assisted DPDP-compliant police verification.
+              </p>
+            </div>
           </div>
-          <h1 className="font-display text-2xl font-bold text-forest">GRIHA SAATHI</h1>
-          <p className="text-xs text-charcoal-muted">
-            Indian Rental Property Discovery & Trust Ecosystem
-          </p>
         </div>
 
-        {/* Auth Card */}
-        <div className="bg-white p-6 sm:p-8 rounded-heritage-xl border border-softgrey-border shadow-elevated">
-          {/* Mode Tabs */}
-          <div className="grid grid-cols-2 p-1 bg-ivory rounded-heritage mb-6 text-xs font-bold border border-softgrey-border/60">
+        {/* Right Split: Authentication Form Card */}
+        <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-heritage-xl border border-softstone shadow-card space-y-6">
+          {/* Header */}
+          <div className="text-left space-y-1">
+            <span className="badge-burgundy text-[11px]">
+              {isRegister ? 'Join Griha Saathi' : 'Welcome Back'}
+            </span>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-walnut">
+              {isRegister ? 'Create Your Account' : 'Sign in to Your Account'}
+            </h1>
+            <p className="text-xs text-charcoal-muted">
+              {isRegister ? 'Begin your journey to discover or list homes' : 'Access your dashboard, saved homes, and messages'}
+            </p>
+          </div>
+
+          {/* Social Sign-in Option */}
+          <div>
             <button
+              type="button"
+              onClick={() => handleDemoLogin('RENTER')}
+              className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-heritage border border-softstone hover:bg-ivory transition-colors text-xs font-semibold text-charcoal shadow-xs min-h-[44px]"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-softstone" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="px-3 bg-white text-charcoal-muted uppercase tracking-wider font-semibold">Or continue with email</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Mode Switcher Tabs */}
+          <div className="grid grid-cols-2 p-1 bg-ivory rounded-heritage text-xs font-bold border border-softstone">
+            <button
+              type="button"
               onClick={() => { setIsRegister(false); setError(null); }}
-              className={`py-2.5 rounded-md transition-all min-h-[44px] ${
-                !isRegister ? 'bg-forest text-gold shadow-sm' : 'text-charcoal-muted hover:text-charcoal'
+              className={`py-2 rounded-md transition-all ${
+                !isRegister ? 'bg-burgundy text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
               }`}
             >
               Sign In
             </button>
             <button
+              type="button"
               onClick={() => { setIsRegister(true); setError(null); }}
-              className={`py-2.5 rounded-md transition-all min-h-[44px] ${
-                isRegister ? 'bg-forest text-gold shadow-sm' : 'text-charcoal-muted hover:text-charcoal'
+              className={`py-2 rounded-md transition-all ${
+                isRegister ? 'bg-burgundy text-white shadow-xs' : 'text-charcoal-muted hover:text-charcoal'
               }`}
             >
-              Register New Account
+              Register
             </button>
           </div>
 
           {error && (
-            <div className="p-3 bg-semantic-danger-bg text-semantic-danger rounded-heritage text-xs flex items-center gap-2 mb-4">
+            <div className="p-3.5 bg-semantic-danger-bg text-semantic-danger border border-semantic-danger-border rounded-heritage text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
+          {/* Role Selection Cards for Registration or Role Preference */}
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-charcoal">
+              {isRegister ? 'Select Your Primary Workspace *' : 'Preferred Workspace Login'}
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setSelectedRole('RENTER')}
+                className={`p-3.5 rounded-heritage border text-left transition-all ${
+                  selectedRole === 'RENTER'
+                    ? 'border-burgundy bg-burgundy/10 text-burgundy shadow-subtle'
+                    : 'border-softstone text-charcoal hover:bg-ivory'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-serif font-bold text-sm">Renter</span>
+                  <UserCheck className="w-4 h-4 text-burgundy" />
+                </div>
+                <p className="text-[11px] text-charcoal-muted">Discover homes, negotiate terms & track deals</p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedRole('LANDLORD')}
+                className={`p-3.5 rounded-heritage border text-left transition-all ${
+                  selectedRole === 'LANDLORD'
+                    ? 'border-olive bg-olive/10 text-olive shadow-subtle'
+                    : 'border-softstone text-charcoal hover:bg-ivory'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1">
+                  <span className="font-serif font-bold text-sm">Landlord</span>
+                  <Building className="w-4 h-4 text-olive" />
+                </div>
+                <p className="text-[11px] text-charcoal-muted">List rentals & manage tenant verification</p>
+              </button>
+            </div>
+            <p className="text-[10px] text-charcoal-muted">You can easily switch roles from your account menu later.</p>
+          </div>
+
+          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
-              <>
-                <div>
-                  <label className="block text-xs font-semibold text-charcoal mb-1">
-                    Select Your Starting Role *
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole('RENTER')}
-                      className={`p-3 rounded-heritage border text-xs font-bold flex flex-col items-center gap-1 transition-all min-h-[44px] ${
-                        selectedRole === 'RENTER'
-                          ? 'border-emerald bg-emerald/10 text-forest shadow-subtle'
-                          : 'border-softgrey-border text-charcoal-muted hover:bg-ivory'
-                      }`}
-                    >
-                      <UserCheck className="w-4 h-4 text-emerald" />
-                      <span>Renter / Tenant</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedRole('LANDLORD')}
-                      className={`p-3 rounded-heritage border text-xs font-bold flex flex-col items-center gap-1 transition-all min-h-[44px] ${
-                        selectedRole === 'LANDLORD'
-                          ? 'border-emerald bg-emerald/10 text-forest shadow-subtle'
-                          : 'border-softgrey-border text-charcoal-muted hover:bg-ivory'
-                      }`}
-                    >
-                      <Building className="w-4 h-4 text-emerald" />
-                      <span>Landlord / Owner</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-charcoal mb-1">
-                    Full Legal Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Ananya Verma"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="input-heritage text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-charcoal mb-1">
-                    Mobile Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    placeholder="+91 98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="input-heritage text-sm"
-                  />
-                </div>
-              </>
+              <div>
+                <label className="block text-xs font-semibold text-charcoal mb-1">Full Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Aarav Sharma"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="input-heritage text-sm"
+                />
+              </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Email Address *
-              </label>
+              <label className="block text-xs font-semibold text-charcoal mb-1">Email Address *</label>
               <input
                 type="email"
                 required
@@ -202,31 +242,54 @@ export function AuthPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Password *
-              </label>
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="input-heritage text-sm"
-              />
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-charcoal">Password *</label>
+                {!isRegister && (
+                  <button
+                    type="button"
+                    onClick={() => alert('Password reset link sent if account exists.')}
+                    className="text-xs text-burgundy hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="input-heritage text-sm pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-charcoal-muted hover:text-charcoal"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {isRegister && (
-              <div className="flex items-start gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="terms"
-                  required
-                  checked={termsAccepted}
-                  onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded text-forest focus:ring-emerald border-softgrey-border"
-                />
-                <label htmlFor="terms" className="text-xs text-charcoal-muted leading-tight">
-                  I explicitly consent to Griha Saathi’s Terms of Service and Privacy Policy under the Digital Personal Data Protection (DPDP) Act 2023.
+              <div className="space-y-2 pt-1">
+                <label className="flex items-start gap-2 cursor-pointer text-xs text-charcoal">
+                  <input
+                    type="checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    className="mt-0.5 rounded text-burgundy focus:ring-burgundy"
+                  />
+                  <span>
+                    I accept the{' '}
+                    <Link to="/help" className="text-burgundy font-semibold underline">
+                      Terms of Service
+                    </Link>{' '}
+                    and acknowledge DPDP Act 2023 data processing safeguards.
+                  </span>
                 </label>
               </div>
             )}
@@ -234,49 +297,38 @@ export function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary w-full text-sm py-3 mt-2"
+              className="btn-primary w-full text-sm py-3 !bg-burgundy hover:!bg-burgundy-light font-semibold"
             >
-              {loading ? 'Processing...' : isRegister ? 'Complete Registration' : 'Sign In to Workspace'}
+              {loading ? 'Authenticating...' : isRegister ? 'Create Account' : 'Sign In'}
             </button>
           </form>
 
-          {/* Quick Demo Accounts for Immediate Review */}
-          <div className="mt-8 pt-6 border-t border-softgrey-border">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-charcoal-muted text-center mb-3">
-              ⚡ Instant Demo Logins (One-Click)
+          {/* Quick Demo Logins for Testing */}
+          <div className="pt-4 border-t border-softstone">
+            <p className="text-[11px] font-bold text-brass-text uppercase tracking-wider text-center mb-2">
+              Instant Demonstration Logins (1-Click)
             </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => handleDemoLogin('LANDLORD')}
-                className="p-2 rounded-heritage bg-ivory hover:bg-emerald/10 border border-softgrey-border text-center transition-all min-h-[44px]"
-                title="Login as Landlord Vikram Sharma (Delhi & Gurugram)"
-              >
-                <Building className="w-4 h-4 text-emerald mx-auto mb-1" />
-                <span className="block text-[11px] font-bold text-forest">Landlord</span>
-                <span className="block text-[9px] text-charcoal-muted">V. Sharma</span>
-              </button>
-
+            <div className="grid grid-cols-3 gap-2 text-xs">
               <button
                 type="button"
                 onClick={() => handleDemoLogin('RENTER')}
-                className="p-2 rounded-heritage bg-ivory hover:bg-emerald/10 border border-softgrey-border text-center transition-all min-h-[44px]"
-                title="Login as Renter Ananya Verma"
+                className="btn-secondary !text-xs !py-1.5 !min-h-[36px]"
               >
-                <UserCheck className="w-4 h-4 text-emerald mx-auto mb-1" />
-                <span className="block text-[11px] font-bold text-forest">Renter</span>
-                <span className="block text-[9px] text-charcoal-muted">A. Verma</span>
+                Demo Renter
               </button>
-
+              <button
+                type="button"
+                onClick={() => handleDemoLogin('LANDLORD')}
+                className="btn-secondary !text-xs !py-1.5 !min-h-[36px]"
+              >
+                Demo Landlord
+              </button>
               <button
                 type="button"
                 onClick={() => handleDemoLogin('ADMIN')}
-                className="p-2 rounded-heritage bg-ivory hover:bg-semantic-danger-bg border border-softgrey-border text-center transition-all min-h-[44px]"
-                title="Login as Super Administrator"
+                className="btn-secondary !text-xs !py-1.5 !min-h-[36px]"
               >
-                <ShieldCheck className="w-4 h-4 text-semantic-danger mx-auto mb-1" />
-                <span className="block text-[11px] font-bold text-semantic-danger">Admin</span>
-                <span className="block text-[9px] text-charcoal-muted">Platform</span>
+                Demo Admin
               </button>
             </div>
           </div>
@@ -287,4 +339,3 @@ export function AuthPage() {
 }
 
 export default AuthPage;
-

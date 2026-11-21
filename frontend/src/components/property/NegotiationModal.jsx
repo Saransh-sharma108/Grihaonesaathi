@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { api } from '../../services/api';
 import { X, Scale, CheckCircle2, AlertCircle } from 'lucide-react';
+import { formatINR } from '../../constants/theme';
 
 export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
   const [proposedRent, setProposedRent] = useState(property?.monthlyRentRupees || 20000);
@@ -42,8 +43,8 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forest-dark/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-heritage-xl max-w-lg w-full p-6 shadow-modal border border-softgrey-border relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white rounded-heritage-xl max-w-lg w-full p-6 shadow-modal border border-brass/40 relative">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-charcoal-muted hover:text-charcoal p-2 rounded-heritage min-h-[44px] min-w-[44px] flex items-center justify-center"
@@ -52,34 +53,34 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
           <X className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2.5 mb-4 text-forest">
-          <div className="p-2 rounded-heritage bg-emerald/10 text-emerald">
-            <Scale className="w-5 h-5" />
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2.5 rounded-heritage bg-burgundy/10 text-burgundy">
+            <Scale className="w-5 h-5 text-brass-text" />
           </div>
           <div>
-            <h2 className="text-lg font-bold">Propose Rental Terms</h2>
+            <h2 className="font-serif font-bold text-lg text-walnut">Propose Rental Terms</h2>
             <p className="text-xs text-charcoal-muted">Recorded Negotiation Hub</p>
           </div>
         </div>
 
         {success ? (
           <div className="py-8 text-center space-y-3">
-            <CheckCircle2 className="w-12 h-12 text-semantic-success mx-auto" />
-            <h3 className="text-lg font-bold text-forest">Offer Submitted!</h3>
+            <CheckCircle2 className="w-12 h-12 text-olive mx-auto" />
+            <h3 className="font-serif font-bold text-lg text-walnut">Offer Submitted!</h3>
             <p className="text-sm text-charcoal-muted">
-              Your proposal of ₹{Number(proposedRent).toLocaleString('en-IN')}/mo was forwarded to the landlord.
+              Your proposal of {formatINR(Number(proposedRent))}/mo was forwarded to the landlord.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="p-3 bg-ivory rounded-heritage text-xs text-charcoal-muted">
-              Listed Rent: <strong className="text-charcoal font-bold">₹{property.monthlyRentRupees.toLocaleString('en-IN')} / month</strong>
+            <div className="p-3 bg-ivory rounded-heritage text-xs text-charcoal-muted border border-softstone">
+              Listed Rent: <strong className="text-burgundy font-bold tabular-nums">{formatINR(property.monthlyRentRupees)} / mo</strong>
               <span className="mx-2">•</span>
-              Listed Deposit: <strong className="text-charcoal font-bold">₹{property.securityDepositRupees.toLocaleString('en-IN')}</strong>
+              Listed Deposit: <strong className="text-charcoal font-bold tabular-nums">{formatINR(property.securityDepositRupees)}</strong>
             </div>
 
             {error && (
-              <div className="p-3 bg-semantic-danger-bg text-semantic-danger rounded-heritage text-xs flex items-center gap-2">
+              <div className="p-3 bg-semantic-danger-bg text-semantic-danger border border-semantic-danger-border rounded-heritage text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -96,7 +97,7 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
                 required
                 value={proposedRent}
                 onChange={(e) => setProposedRent(e.target.value)}
-                className="input-heritage text-sm font-semibold text-forest"
+                className="input-heritage text-sm font-bold text-burgundy tabular-nums"
               />
             </div>
 
@@ -111,7 +112,7 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
                 required
                 value={proposedDeposit}
                 onChange={(e) => setProposedDeposit(e.target.value)}
-                className="input-heritage text-sm"
+                className="input-heritage text-sm tabular-nums"
               />
             </div>
 
@@ -130,7 +131,7 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
 
             <div>
               <label className="block text-xs font-semibold text-charcoal mb-1">
-                Message / Custom Condition to Landlord
+                Note / Custom Request to Landlord
               </label>
               <textarea
                 rows="2"
@@ -145,14 +146,14 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="btn-secondary flex-1 text-sm"
+                className="btn-secondary flex-1 text-xs"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary flex-1 text-sm"
+                className="btn-primary flex-1 text-xs"
               >
                 {loading ? 'Submitting...' : 'Submit Proposal'}
               </button>
@@ -165,4 +166,3 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
 }
 
 export default NegotiationModal;
-

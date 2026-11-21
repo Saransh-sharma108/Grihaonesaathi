@@ -11,6 +11,7 @@ import NearbyPage from '../pages/shared/NearbyPage';
 import MessagesPage from '../pages/shared/MessagesPage';
 import HelpAndSupportPage from '../pages/shared/HelpAndSupportPage';
 import AuthPage from '../pages/authentication/AuthPage';
+import DesignSystemPage from '../pages/shared/DesignSystemPage';
 
 // Renter Pages
 import RenterDashboard from '../pages/renter/RenterDashboard';
@@ -57,11 +58,15 @@ export function AppRoutes() {
       {/* Public Discovery Routes */}
       <Route path="/" element={<HomePage />} />
       <Route path="/search" element={<PropertySearchPage />} />
+      <Route path="/properties" element={<PropertySearchPage />} />
       <Route path="/map" element={<MapSearchPage />} />
       <Route path="/nearby" element={<NearbyPage />} />
       <Route path="/properties/:id" element={<PropertyDetailPage />} />
       <Route path="/auth" element={<AuthPage />} />
+      <Route path="/login" element={<AuthPage />} />
+      <Route path="/register" element={<AuthPage />} />
       <Route path="/help" element={<HelpAndSupportPage />} />
+      <Route path="/design-system" element={<DesignSystemPage />} />
 
       {/* Renter Routes */}
       <Route

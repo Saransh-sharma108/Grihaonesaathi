@@ -1,58 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-    <meta name="theme-color" content="#173D32" />
-    <meta name="description" content="Griha Saathi — Discover, negotiate, and secure rental homes across India with verified trust, transparent negotiations, and assisted police verification." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <title>Griha Saathi | गृह साथी — Indian Rental Property Ecosystem</title>
-  </head>
-  <body class="bg-[#F8F6F0] text-[#252A27] font-sans antialiased min-h-screen">
-    <!-- Root Mounting Container for React 18 -->
-    <div id="root">
-      <!-- Fallback displayed if opened via static Live Server without Vite bundler -->
-      <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #F8F6F0; padding: 24px;">
-        <div style="max-width: 620px; width: 100%; background: #ffffff; border-radius: 16px; border: 1px solid #D8DDD5; padding: 36px; box-shadow: 0 10px 30px rgba(23,61,50,0.08); text-align: center;">
-          <div style="width: 56px; height: 56px; border-radius: 12px; background: #173D32; color: #C6A66B; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto;">
-            <svg style="width: 32px; height: 32px;" viewBox="0 0 24 24" fill="none" stroke="#C6A66B" stroke-width="2">
-              <path d="M3 21h18" />
-              <path d="M5 21V11a7 7 0 0 1 14 0v10" />
-              <path d="M9 21V13a3 3 0 0 1 6 0v8" />
-              <circle cx="12" cy="7" r="1.5" fill="#C6A66B" stroke="none" />
-            </svg>
-          </div>
-          <h1 style="font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: #173D32; margin: 0 0 8px 0;">GRIHA SAATHI (गृह साथी)</h1>
-          <p style="font-size: 13px; color: #626C66; margin: 0 0 20px 0;">Indian Rental Property Discovery & Trust Ecosystem</p>
-          
-          <div style="background: #FFF8ED; border: 1px solid #E6D0A6; border-radius: 10px; padding: 16px; text-align: left; margin-bottom: 24px;">
-            <p style="font-size: 14px; font-weight: 700; color: #945800; margin: 0 0 6px 0;">⚠️ Vite Development Server Required</p>
-            <p style="font-size: 12px; line-height: 1.6; color: #252A27; margin: 0;">
-              You have opened this file via a static server (e.g., <strong>VS Code Live Server on Port 5500</strong>). Modern React applications use JSX and ES modules that require the <strong>Vite development server</strong>.
-            </p>
-          </div>
 
-          <div style="background: #F8F6F0; border-radius: 10px; padding: 18px; text-align: left; margin-bottom: 24px;">
-            <p style="font-size: 12px; font-weight: 700; color: #173D32; margin: 0 0 8px 0;">How to run Griha Saathi:</p>
-            <ol style="font-size: 12px; line-height: 1.8; color: #3C433F; margin: 0; padding-left: 20px;">
-              <li>Open your project terminal in <strong>c:\Users\veilo\Griha-Saathi(1)</strong></li>
-              <li>Run: <code style="background: #EAECE8; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: #173D32;">npm run dev</code></li>
-              <li>Open browser at: <a href="http://localhost:5173" style="color: #245C49; font-weight: 700; text-decoration: underline;">http://localhost:5173</a></li>
-            </ol>
-          </div>
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#633747" />
+  <meta name="description"
+    content="Griha Saathi (गृह साथी) — Premium Indian rental property discovery and management platform. Connect directly with landlords, discover verified homes, negotiate rent transparently, and complete assisted police verification." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <title>Griha Saathi (गृह साथी) — Modern Indian Heritage Rental Ecosystem</title>
+</head>
 
-          <a href="http://localhost:5173" style="display: inline-block; background: #173D32; color: #FFFFFF; font-size: 14px; font-weight: 600; padding: 12px 28px; border-radius: 10px; text-decoration: none; box-shadow: 0 4px 12px rgba(23,61,50,0.15);">
-            Open on Vite Server (http://localhost:5173)
-          </a>
+<body class="bg-[#F5F0E7] text-[#292B29] font-sans antialiased min-h-screen">
+  <!-- Root Mounting Container for React 18 -->
+  <div id="root">
+    <!-- Fallback displayed if opened via static Live Server without Vite bundler -->
+    <div
+      style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; background-color: #F8F6F0; padding: 24px;">
+      <div
+        style="max-width: 620px; width: 100%; background: #ffffff; border-radius: 16px; border: 1px solid #D8DDD5; padding: 36px; box-shadow: 0 10px 30px rgba(23,61,50,0.08); text-align: center;">
+        <div
+          style="width: 56px; height: 56px; border-radius: 12px; background: #173D32; color: #C6A66B; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px auto;">
+          <svg style="width: 32px; height: 32px;" viewBox="0 0 24 24" fill="none" stroke="#C6A66B" stroke-width="2">
+            <path d="M3 21h18" />
+            <path d="M5 21V11a7 7 0 0 1 14 0v10" />
+            <path d="M9 21V13a3 3 0 0 1 6 0v8" />
+            <circle cx="12" cy="7" r="1.5" fill="#C6A66B" stroke="none" />
+          </svg>
         </div>
+        <h1 style="font-family: 'Cinzel', serif; font-size: 24px; font-weight: 700; color: #173D32; margin: 0 0 8px 0;">
+          GRIHA SAATHI (गृह साथी)</h1>
+        <p style="font-size: 13px; color: #626C66; margin: 0 0 20px 0;">Indian Rental Property Discovery & Trust
+          Ecosystem</p>
+
+        <div
+          style="background: #FFF8ED; border: 1px solid #E6D0A6; border-radius: 10px; padding: 16px; text-align: left; margin-bottom: 24px;">
+          <p style="font-size: 14px; font-weight: 700; color: #945800; margin: 0 0 6px 0;">⚠️ Vite Development Server
+            Required</p>
+          <p style="font-size: 12px; line-height: 1.6; color: #252A27; margin: 0;">
+            You have opened this file via a static server (e.g., <strong>VS Code Live Server on Port 5500</strong>).
+            Modern React applications use JSX and ES modules that require the <strong>Vite development server</strong>.
+          </p>
+        </div>
+
+        <div style="background: #F8F6F0; border-radius: 10px; padding: 18px; text-align: left; margin-bottom: 24px;">
+          <p style="font-size: 12px; font-weight: 700; color: #173D32; margin: 0 0 8px 0;">How to run Griha Saathi:</p>
+          <ol style="font-size: 12px; line-height: 1.8; color: #3C433F; margin: 0; padding-left: 20px;">
+            <li>Open your project terminal in <strong>c:\Users\veilo\Griha-Saathi(1)</strong></li>
+            <li>Run: <code
+                style="background: #EAECE8; padding: 2px 6px; border-radius: 4px; font-weight: 700; color: #173D32;">npm run dev</code>
+            </li>
+            <li>Open browser at: <a href="http://localhost:5173"
+                style="color: #245C49; font-weight: 700; text-decoration: underline;">http://localhost:5173</a></li>
+          </ol>
+        </div>
+
+        <a href="http://localhost:5173"
+          style="display: inline-block; background: #173D32; color: #FFFFFF; font-size: 14px; font-weight: 600; padding: 12px 28px; border-radius: 10px; text-decoration: none; box-shadow: 0 4px 12px rgba(23,61,50,0.15);">
+          Open on Vite Server (http://localhost:5173)
+        </a>
       </div>
     </div>
+  </div>
 
-    <!-- Application Script Entry Point -->
-    <script type="module" src="./src/main.jsx"></script>
-  </body>
+  <!-- Application Script Entry Point -->
+  <script type="module" src="./src/main.jsx"></script>
+</body>
+
 </html>
