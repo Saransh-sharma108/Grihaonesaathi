@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-forest: #173D32;
+  --color-forest-dark: #0F2922;
+  --color-emerald: #245C49;
+  --color-ivory: #F8F6F0;
+  --color-ivory-dark: #EFECE2;
+  --color-gold: #C6A66B;
+  --color-charcoal: #252A27;
+  --color-charcoal-muted: #626C66;
+  --color-softgrey: #EAECE8;
+  --color-softgrey-border: #D8DDD5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Accessible focus rings */
+  :focus-visible {
+    outline: 2px solid #245C49;
+    outline-offset: 2px;
+  }
+
+  /* Minimum touch target size for interactive elements on mobile */
+  button, 
+  a, 
+  input[type="button"], 
+  input[type="submit"], 
+  select {
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium text-white bg-forest hover:bg-forest-light active:bg-forest-dark transition-all duration-200 shadow-sm focus-visible:ring-2 focus-visible:ring-emerald focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium text-forest bg-white border border-softgrey-border hover:bg-ivory active:bg-softgrey transition-all duration-200 shadow-subtle min-h-[44px];
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-semibold text-forest-dark bg-gold hover:bg-gold-light transition-all duration-200 shadow-subtle min-h-[44px];
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium text-white bg-semantic-danger hover:opacity-90 active:opacity-95 transition-all duration-200 min-h-[44px];
+  }
+
+  .badge-verified {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald/10 text-emerald border border-emerald/20;
+  }
+
+  .badge-gold {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gold/15 text-charcoal border border-gold/30;
+  }
+
+  .card-heritage {
+    @apply bg-white rounded-heritage-lg border border-softgrey-border/70 shadow-card transition-shadow duration-200 hover:shadow-elevated;
+  }
+
+  .input-heritage {
+    @apply w-full px-4 py-2.5 rounded-heritage bg-white border border-softgrey-border text-charcoal placeholder-charcoal-muted/60 focus:border-emerald focus:ring-1 focus:ring-emerald outline-none transition-all duration-150 min-h-[44px];
+  }
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F8F6F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #D8DDD5;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A6874E;
+}
