@@ -21,3 +21,4 @@ export const changeLanguage = (lng) => {
 };
 
 export default i18n;
+

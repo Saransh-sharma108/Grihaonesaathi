@@ -43,3 +43,4 @@ This eliminates IEEE-754 floating-point precision hazards during rent calculatio
 1. **Aadhaar Numbers**: Never stored in plaintext. If submitted, UI masks all except the last 4 digits (`XXXX-XXXX-1234`).
 2. **Identity Documents**: Stored with AES-256 envelope encryption. Only decrypted dynamically when requested through an authorized, time-limited signed URL.
 3. **Exact Property Address**: Hidden on public search. Public map renders an approximate radius circle (300m) to protect tenant and homeowner privacy until mutual connection is accepted.
+

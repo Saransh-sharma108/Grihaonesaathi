@@ -16,3 +16,4 @@ router.post('/', authenticate, requireRole('LANDLORD'), validate(propertyCreateS
 router.post('/:id/save', authenticate, PropertyController.toggleSave);
 
 export default router;
+

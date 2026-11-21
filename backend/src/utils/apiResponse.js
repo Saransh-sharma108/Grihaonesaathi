@@ -27,3 +27,4 @@ export function errorResponse(res, message, code = 'INTERNAL_ERROR', statusCode 
   }
   return res.status(statusCode).json(payload);
 }
+

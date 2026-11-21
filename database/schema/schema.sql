@@ -336,3 +336,4 @@ CREATE INDEX idx_locations_coords ON property_locations(latitude, longitude);
 CREATE INDEX idx_messages_conversation ON messages(conversation_id, created_at DESC);
 CREATE INDEX idx_notifications_user ON notifications(user_id, is_read, created_at DESC);
 CREATE INDEX idx_audit_logs_actor ON audit_logs(actor_id, created_at DESC);
+

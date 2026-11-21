@@ -25,3 +25,4 @@ router.post('/:id/upload', requireRole('RENTER'), upload.single('document'), Ver
 router.post('/:id/submit-reference', requireRole('LANDLORD'), validate(submitPoliceReferenceSchema), VerificationController.submitReference);
 
 export default router;
+

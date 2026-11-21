@@ -15,3 +15,4 @@ Griha Saathi requires a cohesive rental ecosystem connecting renters, landlords,
 ## Consequences
 - Developers can clone the repository and run `npm run dev` or tests immediately with zero database installation friction.
 - Production environments migrate to PostgreSQL seamlessly with zero schema redesign.
+

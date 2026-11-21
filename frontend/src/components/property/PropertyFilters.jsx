@@ -148,3 +148,4 @@ export function PropertyFilters({ filters, onFilterChange, onReset }) {
 }
 
 export default PropertyFilters;
+

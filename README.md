@@ -185,3 +185,4 @@ Services exposed:
 1. **Police Verification**: Griha Saathi assists in preparing dossiers and tracking application acknowledgements. Official verification certificates are issued exclusively by state police authorities.
 2. **Draft Agreements**: Rental agreements generated on the platform are watermarked pre-execution drafts. Legally enforceable tenancy requires compliance with applicable state stamp duty and registration under the Registration Act 1908.
 3. **DPDP Compliance**: Personal data is collected under informed consent with purpose limitation strictly enforced.
+

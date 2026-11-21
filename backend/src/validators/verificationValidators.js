@@ -20,3 +20,4 @@ export const submitPoliceReferenceSchema = z.object({
   officialPortalUrl: z.string().url('A valid official portal URL is required'),
   submissionDate: z.string().min(1, 'Submission date is required'),
 });
+

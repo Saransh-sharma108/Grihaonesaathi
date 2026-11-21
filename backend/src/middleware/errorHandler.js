@@ -14,3 +14,4 @@ export function errorHandler(err, req, res, next) {
 
   return errorResponse(res, message, code, statusCode, process.env.NODE_ENV === 'development' ? err.stack : undefined);
 }
+

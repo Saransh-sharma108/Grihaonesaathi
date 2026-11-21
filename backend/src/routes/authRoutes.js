@@ -14,3 +14,4 @@ router.get('/me', authenticate, AuthController.getMe);
 router.post('/logout', authenticate, AuthController.logout);
 
 export default router;
+

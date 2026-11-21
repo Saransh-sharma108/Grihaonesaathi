@@ -33,3 +33,4 @@ router.use('/admin', adminRoutes);
 router.use('/regions', regionRoutes);
 
 export default router;
+

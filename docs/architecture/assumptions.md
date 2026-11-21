@@ -50,3 +50,4 @@ This document records every operational assumption, fallback strategy, and desig
   4. **Himachal Pradesh**: Shimla, Dharamshala, Solan, Mandi, Kullu/Manali.
   5. **Jammu & Kashmir**: Srinagar, Jammu, Anantnag, Baramulla, Udhampur.
 - Architecture stores state, city, locality, and PIN code as structured relational data so expanding to new states is a data seed migration, never a code change.
+

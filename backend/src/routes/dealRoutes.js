@@ -11,3 +11,4 @@ router.get('/:id', DealController.getById);
 router.get('/:id/agreement-draft', DealController.generateAgreementDraft);
 
 export default router;
+

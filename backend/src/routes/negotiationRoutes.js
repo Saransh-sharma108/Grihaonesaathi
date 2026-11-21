@@ -16,3 +16,4 @@ router.post('/:id/accept', NegotiationController.acceptOffer);
 router.post('/:id/reject', NegotiationController.rejectOffer);
 
 export default router;
+

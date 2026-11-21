@@ -208,3 +208,4 @@ export function RenterDealsPage() {
 }
 
 export default RenterDealsPage;
+

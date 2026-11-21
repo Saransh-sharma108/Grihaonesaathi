@@ -134,3 +134,4 @@ export function PropertyCard({ property, onSaveToggle }) {
 }
 
 export default PropertyCard;
+

@@ -320,3 +320,4 @@ export function initDatabase() {
 }
 
 export default db;
+

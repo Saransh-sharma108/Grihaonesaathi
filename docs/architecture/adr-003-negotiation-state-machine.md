@@ -18,3 +18,4 @@ Renting in India involves nuanced negotiation of monthly rent, security deposit 
 
 ## Consequences
 - Clean, auditable, dispute-free rental agreements that transition into verified tenancies.
+

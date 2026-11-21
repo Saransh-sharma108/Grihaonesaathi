@@ -385,3 +385,4 @@ export function RenterVerificationPage() {
 }
 
 export default RenterVerificationPage;
+

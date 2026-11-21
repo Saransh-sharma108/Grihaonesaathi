@@ -36,3 +36,4 @@ Every data mutation or retrieval query validates:
 1. Valid JWT authentication token.
 2. Ownership match (`user.id === resource.owner_id` OR `user.role === 'ADMIN'`).
 3. For mutual conversations and negotiations: both participants are verified against `renter_id` and `landlord_id`.
+

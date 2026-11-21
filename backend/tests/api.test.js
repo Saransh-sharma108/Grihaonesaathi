@@ -61,3 +61,4 @@ test('Griha Saathi Backend Suite', async (t) => {
     assert.strictEqual(res.body.error.code, 'INVALID_CREDENTIALS');
   });
 });
+

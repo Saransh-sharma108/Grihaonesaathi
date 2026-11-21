@@ -399,3 +399,4 @@ export function PropertyDetailPage() {
 }
 
 export default PropertyDetailPage;
+

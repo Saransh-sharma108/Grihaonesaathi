@@ -165,3 +165,4 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
 }
 
 export default NegotiationModal;
+

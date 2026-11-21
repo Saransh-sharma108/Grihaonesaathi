@@ -11,3 +11,4 @@ router.get('/conversations/:conversationId', MessageController.getMessages);
 router.post('/conversations/:conversationId', MessageController.sendMessage);
 
 export default router;
+

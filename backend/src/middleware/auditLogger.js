@@ -26,3 +26,4 @@ export function recordAuditLog(actor, action, resourceType, resourceId, details 
     console.error('Failed to write audit log:', err);
   }
 }
+

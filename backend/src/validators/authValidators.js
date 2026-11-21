@@ -19,3 +19,4 @@ export const loginSchema = z.object({
 export const roleSwitchSchema = z.object({
   targetRole: z.enum(['RENTER', 'LANDLORD', 'ADMIN']),
 });
+

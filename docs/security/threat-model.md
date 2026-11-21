@@ -25,3 +25,4 @@
 ## 6. Elevation of Privilege
 - **Threat**: Regular renter attempts to access `/api/v1/admin` routes or approve their own listings.
 - **Mitigation**: Backend role authorization middleware (`authorizeRole('ADMIN')`) verifies user roles loaded from the database session, not from frontend client tokens or claims.
+

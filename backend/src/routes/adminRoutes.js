@@ -14,3 +14,4 @@ router.get('/audit-logs', AdminController.getAuditLogs);
 router.get('/reports', AdminController.getReports);
 
 export default router;
+

@@ -26,3 +26,4 @@ export function LanguageSwitcher() {
 }
 
 export default LanguageSwitcher;
+

@@ -14,3 +14,4 @@ export const counterofferSchema = z.object({
   proposedMoveIn: z.string().min(1, 'Counter move-in date is required'),
   note: z.string().optional(),
 });
+

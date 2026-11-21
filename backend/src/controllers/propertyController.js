@@ -76,3 +76,4 @@ export class PropertyController {
 }
 
 export default PropertyController;
+

@@ -18,3 +18,4 @@ export function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
   // Return rounded to 2 decimal places
   return Math.round(distanceKm * 100) / 100;
 }
+

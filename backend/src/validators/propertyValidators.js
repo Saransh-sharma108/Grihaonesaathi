@@ -60,3 +60,4 @@ export const nearbySearchSchema = z.object({
   lng: z.string(),
   radiusKm: z.string().optional().default('25'),
 });
+

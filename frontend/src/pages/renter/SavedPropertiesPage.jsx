@@ -78,3 +78,4 @@ export function SavedPropertiesPage() {
 }
 
 export default SavedPropertiesPage;
+

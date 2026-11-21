@@ -116,3 +116,4 @@ export function PropertySearchPage() {
 }
 
 export default PropertySearchPage;
+

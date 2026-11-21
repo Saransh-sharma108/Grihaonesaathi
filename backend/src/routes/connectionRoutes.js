@@ -11,3 +11,4 @@ router.post('/request', ConnectionController.sendRequest);
 router.post('/schedule-visit', ConnectionController.scheduleVisit);
 
 export default router;
+

@@ -49,3 +49,4 @@ erDiagram
 | `verification_requests`| `id (UUID)` | State police verification workflow | DPDP consent timestamp & version required |
 | `verification_documents`| `id (UUID)` | Encrypted identity documents | AES-256 envelope, masked identifier only |
 | `audit_logs` | `id (UUID)` | Append-only security audit trail | Tamper-evident actor and resource record |
+
