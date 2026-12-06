@@ -56,3 +56,4 @@ All endpoints are hosted at `/api/v1` and strictly maintained:
 4. **Hero & Differentiation**: Hero requires exact headline: *"Find a Home That Feels Like Yours."* and supporting copy: *"Discover beautiful rental spaces, connect with landlords and find your next home with confidence."*
 5. **Mobile Responsiveness**: Sticky header drawer, 44px min touch targets, tabular numerals in rent tags, and draggable mobile bottom sheets on maps.
 6. **No Breaking Changes**: Backend, APIs, JWT auth, SQLite schema, and Socket.IO contracts remain 100% intact.
+

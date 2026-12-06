@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import db from '../db/database.js';
-import { LAUNCH_REGIONS } from '../constants/regions.js';
+import { LAUNCH_REGIONS, ALL_INDIA_REGIONS } from '../constants/regions.js';
 import { maskAadhaar, encryptBuffer } from '../utils/crypto.js';
 
 export class VerificationService {
@@ -27,7 +27,9 @@ export class VerificationService {
 
     const reqId = uuidv4();
     const now = new Date().toISOString();
-    const stateConfig = LAUNCH_REGIONS.find((r) => r.name === targetState) || LAUNCH_REGIONS[0];
+    const stateConfig =
+      ALL_INDIA_REGIONS.find((r) => r.name === targetState || r.geoName === targetState) ||
+      LAUNCH_REGIONS[0];
 
     const tx = db.transaction(() => {
       db.prepare(`
@@ -247,7 +249,9 @@ export class VerificationService {
       WHERE verification_id = ?
     `).all(row.id);
 
-    const regionConfig = LAUNCH_REGIONS.find((r) => r.name === row.target_state) || LAUNCH_REGIONS[0];
+    const regionConfig =
+      ALL_INDIA_REGIONS.find((r) => r.name === row.target_state || r.geoName === row.target_state) ||
+      LAUNCH_REGIONS[0];
 
     return {
       id: row.id,

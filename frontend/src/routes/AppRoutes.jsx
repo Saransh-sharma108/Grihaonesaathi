@@ -11,7 +11,9 @@ import NearbyPage from '../pages/shared/NearbyPage';
 import MessagesPage from '../pages/shared/MessagesPage';
 import HelpAndSupportPage from '../pages/shared/HelpAndSupportPage';
 import AuthPage from '../pages/authentication/AuthPage';
+import AccountSelectionPage from '../pages/authentication/AccountSelectionPage';
 import DesignSystemPage from '../pages/shared/DesignSystemPage';
+import AccountSecurityPage from '../pages/shared/AccountSecurityPage';
 
 // Renter Pages
 import RenterDashboard from '../pages/renter/RenterDashboard';
@@ -31,7 +33,7 @@ import AdminDashboard from '../pages/admin/AdminDashboard';
 
 // Protected Route Wrapper
 function ProtectedRoute({ children, requiredRole = null }) {
-  const { isAuthenticated, loading, user, activeRole } = useAuth();
+  const { isAuthenticated, loading, user } = useAuth();
 
   if (loading) {
     return (
@@ -52,6 +54,24 @@ function ProtectedRoute({ children, requiredRole = null }) {
   return children;
 }
 
+function AuthEntryRoute() {
+  const { loading, user } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center" role="status">
+        <div className="w-10 h-10 border-4 border-forest border-t-gold rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (user) {
+    return <Navigate to={user.activeRole === 'LANDLORD' ? '/landlord/dashboard' : '/renter/dashboard'} replace />;
+  }
+
+  return <AuthPage />;
+}
+
 export function AppRoutes() {
   return (
     <Routes>
@@ -62,17 +82,28 @@ export function AppRoutes() {
       <Route path="/map" element={<MapSearchPage />} />
       <Route path="/nearby" element={<NearbyPage />} />
       <Route path="/properties/:id" element={<PropertyDetailPage />} />
-      <Route path="/auth" element={<AuthPage />} />
-      <Route path="/login" element={<AuthPage />} />
-      <Route path="/register" element={<AuthPage />} />
+      <Route path="/auth" element={<AuthEntryRoute />} />
+      <Route path="/login" element={<AuthEntryRoute />} />
+      <Route path="/register" element={<Navigate to="/get-started" replace />} />
+      <Route path="/get-started" element={<AccountSelectionPage />} />
       <Route path="/help" element={<HelpAndSupportPage />} />
       <Route path="/design-system" element={<DesignSystemPage />} />
+      <Route path="/design-system/backgrounds" element={<DesignSystemPage />} />
+      <Route path="/design-system/art" element={<DesignSystemPage />} />
+      <Route
+        path="/account/security"
+        element={
+          <ProtectedRoute>
+            <AccountSecurityPage />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Renter Routes */}
       <Route
         path="/renter/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute requiredRole="RENTER">
             <RenterDashboard />
           </ProtectedRoute>
         }
@@ -80,7 +111,7 @@ export function AppRoutes() {
       <Route
         path="/renter/saved"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute requiredRole="RENTER">
             <SavedPropertiesPage />
           </ProtectedRoute>
         }
@@ -88,7 +119,7 @@ export function AppRoutes() {
       <Route
         path="/renter/negotiations"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute requiredRole="RENTER">
             <RenterNegotiationsPage />
           </ProtectedRoute>
         }
@@ -96,7 +127,7 @@ export function AppRoutes() {
       <Route
         path="/renter/deals"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute requiredRole="RENTER">
             <RenterDealsPage />
           </ProtectedRoute>
         }
@@ -104,7 +135,7 @@ export function AppRoutes() {
       <Route
         path="/renter/verification"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute requiredRole="RENTER">
             <RenterVerificationPage />
           </ProtectedRoute>
         }
@@ -114,7 +145,7 @@ export function AppRoutes() {
       <Route
         path="/landlord/dashboard"
         element={
-          <ProtectedRoute>
+          <ProtectedRoute requiredRole="LANDLORD">
             <LandlordDashboard />
           </ProtectedRoute>
         }

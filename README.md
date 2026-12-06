@@ -127,15 +127,9 @@ npm run dev
 
 ---
 
-## 5. Instant Demo Credentials
+## 5. Email and Password Authentication
 
-For quick evaluation, click the **⚡ Instant Demo Logins** on `/auth` or log in manually:
-
-| Role | Email | Password | Details |
-| :--- | :--- | :--- | :--- |
-| **Landlord** | `landlord.sharma@grihasaathi.in` | `GrihaSaathi@2026` | Verified Landlord (Hauz Khas & Gurugram Listings) |
-| **Renter** | `renter.verma@grihasaathi.in` | `GrihaSaathi@2026` | Renter with active negotiations, saved homes & deals |
-| **Admin** | `admin@grihasaathi.in` | `GrihaSaathi@2026` | Super Administrator (Moderation Queue & Audit Logs) |
+The authentication interface supports email/password registration and sign-in. Registration activates an account only after email OTP verification. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `FROM_EMAIL` in `backend/.env` to deliver verification and password-recovery messages; requests fail explicitly when email delivery is unavailable. Set independent `JWT_SECRET` and `REFRESH_TOKEN_SECRET` values in production. Seeded sample accounts are not sign-in credentials.
 
 ---
 
@@ -150,8 +144,10 @@ The test suite validates:
 - API health check (`/health`)
 - Launch regions and structured cities endpoint (`/api/v1/regions`)
 - Property search with pagination and integer paise conversion (`/api/v1/properties/search`)
-- JWT authentication for landlords and renters (`/api/v1/auth/login`)
-- Rejection of invalid credentials
+- Email registration, OTP verification, duplicate registration and password hashing
+- Cookie-backed sign-in, logout, password recovery and account persistence after process restart
+- OTP expiry, incorrect-code limits and resend cooldowns
+- Rejection of invalid and seeded sample-account credentials
 
 ---
 
@@ -165,7 +161,7 @@ docker-compose up --build -d
 Services exposed:
 - **Web Application**: `http://localhost:80`
 - **Backend API**: `http://localhost:5000`
-- **PostgreSQL Database**: `localhost:5432`
+- **Database**: SQLite file configured by `DB_FILE`
 
 ---
 
@@ -173,10 +169,16 @@ Services exposed:
 
 | Service | Environment Variable | Default Behavior if Unset |
 | :--- | :--- | :--- |
-| **Google OAuth** | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Graceful email + demo password authentication |
+| **Email delivery** | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `FROM_EMAIL` | Registration and recovery fail explicitly; no email success is simulated |
+| **Legacy Google OAuth API** | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional backend endpoints only; not shown in the authentication interface |
 | **Interactive Maps** | `VITE_GOOGLE_MAPS_API_KEY` / `VITE_MAPBOX_TOKEN` | Uses high-performance OpenStreetMap tiles via Leaflet |
 | **Cloud Storage** | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` | Uses local AES-256 encrypted file storage |
-| **PostgreSQL** | `DATABASE_URL` | Uses synchronous Better-SQLite3 local file |
+| **Database** | `DB_TYPE=sqlite`, `DB_FILE` | SQLite via synchronous Better-SQLite3. PostgreSQL is not currently implemented or selected by `DATABASE_URL`. |
+| **Saathi AI** | `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_TIMEOUT_MS` | Listing search and rental calculations work without a model; general guidance requires a configured OpenAI-compatible provider |
+
+Saathi AI searches current Griha Saathi inventory for listings and comparisons, and calculates recurring rental costs from user-provided amounts. Model-generated conversational responses require an OpenAI-compatible provider. Product answers are grounded in implementation-derived product documents; legal answers require approved, current official sources and are withheld when sources are missing, stale, or conflicting. Property search does not treat source attestation or owner identity checks as full property verification.
+
+Knowledge sources are stored in SQLite with jurisdiction, issuer, source URL, publication/check dates, content hashes, and review status. Administrators can manage legal sources through `GET/POST /api/v1/assistant/admin/sources`, `PATCH /api/v1/assistant/admin/sources/:id/status`, and `POST /api/v1/assistant/admin/sources/:id/refresh`. Public citations are available from `GET /api/v1/assistant/sources`. Automatic refresh is restricted to HTTPS `.gov.in` and `.nic.in` HTML or plain-text documents (up to 1 MB); changed documents require review before use, and failed refreshes mark a source stale. No legal corpus is bundled with the application.
 
 ---
 

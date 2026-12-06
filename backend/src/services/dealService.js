@@ -1,5 +1,5 @@
 import db from '../db/database.js';
-import { LAUNCH_REGIONS } from '../constants/regions.js';
+import { LAUNCH_REGIONS, ALL_INDIA_REGIONS } from '../constants/regions.js';
 
 export class DealService {
   static getUserDeals(userId, role) {
@@ -57,7 +57,9 @@ export class DealService {
       throw error;
     }
 
-    const regionConfig = LAUNCH_REGIONS.find((r) => r.name === deal.location.state) || LAUNCH_REGIONS[0];
+    const regionConfig =
+      ALL_INDIA_REGIONS.find((r) => r.name === deal.location.state || r.geoName === deal.location.state) ||
+      LAUNCH_REGIONS[0];
 
     const draftText = `
 =============================================================================

@@ -19,3 +19,4 @@ All imagery utilized in Griha Saathi is curated for authentic modern Indian arch
 ---
 **Responsive Sizing:**
 Images are loaded with explicit aspect-ratio attributes, lazy loading below the fold, and preload tags for the primary hero banner.
+

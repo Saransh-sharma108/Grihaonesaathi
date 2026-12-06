@@ -18,6 +18,17 @@ export function authenticate(req, res, next) {
     }
 
     const decoded = jwt.verify(token, config.jwt.secret);
+    if (!decoded.sid) {
+      return errorResponse(res, 'Session is invalid. Please sign in again.', 'INVALID_SESSION', 401);
+    }
+
+    const session = db.prepare(`
+      SELECT id FROM auth_sessions
+      WHERE id = ? AND user_id = ? AND revoked_at IS NULL AND expires_at > ?
+    `).get(decoded.sid, decoded.id, new Date().toISOString());
+    if (!session) {
+      return errorResponse(res, 'Session has expired or been revoked. Please sign in again.', 'SESSION_REVOKED', 401);
+    }
 
     // Verify user exists and is active in database
     const user = db.prepare('SELECT id, email, full_name, active_role, is_active, is_suspended FROM users WHERE id = ?').get(decoded.id);
@@ -26,9 +37,18 @@ export function authenticate(req, res, next) {
       return errorResponse(res, 'User session invalid or user deleted.', 'UNAUTHORIZED', 401);
     }
 
-    if (user.is_suspended) {
-      return errorResponse(res, 'Account suspended by moderation team.', 'ACCOUNT_SUSPENDED', 403);
+    if (user.is_suspended || !user.is_active) {
+      return errorResponse(res, 'Account is currently unable to sign in.', 'ACCOUNT_UNAVAILABLE', 403);
     }
+
+    db.prepare(`
+      UPDATE auth_sessions SET last_used_at = ?
+      WHERE id = ? AND last_used_at < ?
+    `).run(
+      new Date().toISOString(),
+      decoded.sid,
+      new Date(Date.now() - 5 * 60 * 1000).toISOString()
+    );
 
     // Load all roles assigned to user
     const roles = db.prepare('SELECT role FROM user_roles WHERE user_id = ?').all(user.id).map(r => r.role);
@@ -39,6 +59,7 @@ export function authenticate(req, res, next) {
       fullName: user.full_name,
       activeRole: user.active_role,
       roles,
+      sessionId: decoded.sid,
     };
 
     next();
@@ -62,8 +83,14 @@ export function optionalAuthenticate(req, res, next) {
 
     if (token) {
       const decoded = jwt.verify(token, config.jwt.secret);
+      if (!decoded.sid) return next();
+      const session = db.prepare(`
+        SELECT id FROM auth_sessions
+        WHERE id = ? AND user_id = ? AND revoked_at IS NULL AND expires_at > ?
+      `).get(decoded.sid, decoded.id, new Date().toISOString());
+      if (!session) return next();
       const user = db.prepare('SELECT id, email, full_name, active_role, is_active, is_suspended FROM users WHERE id = ?').get(decoded.id);
-      if (user && !user.is_suspended) {
+      if (user && user.is_active && !user.is_suspended) {
         const roles = db.prepare('SELECT role FROM user_roles WHERE user_id = ?').all(user.id).map(r => r.role);
         req.user = {
           id: user.id,
@@ -71,6 +98,7 @@ export function optionalAuthenticate(req, res, next) {
           fullName: user.full_name,
           activeRole: user.active_role,
           roles,
+          sessionId: decoded.sid,
         };
       }
     }

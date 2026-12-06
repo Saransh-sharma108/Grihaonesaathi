@@ -8,6 +8,8 @@ import connectionRoutes from './connectionRoutes.js';
 import messageRoutes from './messageRoutes.js';
 import adminRoutes from './adminRoutes.js';
 import regionRoutes from './regionRoutes.js';
+import assistantRoutes from './assistantRoutes.js';
+import propertyDataRoutes from '../modules/property-data/routes/propertyDataRoutes.js';
 import { successResponse } from '../utils/apiResponse.js';
 
 const router = Router();
@@ -31,6 +33,8 @@ router.use('/connections', connectionRoutes);
 router.use('/messages', messageRoutes);
 router.use('/admin', adminRoutes);
 router.use('/regions', regionRoutes);
+router.use('/assistant', assistantRoutes);
+router.use('/property-data', propertyDataRoutes);
 
 export default router;
 

@@ -37,3 +37,4 @@ The Griha Saathi logo combines:
    - Applied to hero photography, category discovery tiles, and role selection cards.
 3. **Antique Brass Rules**:
    - Fine 1px divider rule with centered decorative diamond accent separating primary homepage sections.
+

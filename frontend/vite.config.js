@@ -3,12 +3,14 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 export default defineConfig({
-  base: './',
   plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      react: path.resolve(__dirname, './node_modules/react'),
+      'react-dom': path.resolve(__dirname, './node_modules/react-dom'),
     },
+    dedupe: ['react', 'react-dom', 'react-router-dom', 'leaflet'],
   },
   build: {
     rollupOptions: {
@@ -25,6 +27,9 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true, // Listen on all local addresses (localhost, 127.0.0.1)
+    watch: {
+      ignored: ['**/dist/**'],
+    },
     proxy: {
       '/api': {
         target: 'http://localhost:5000',

@@ -32,6 +32,16 @@ export class AdminController {
     }
   }
 
+  static updateListing(req, res, next) {
+    try {
+      const result = AdminService.updateListing(req.params.id, req.body);
+      recordAuditLog(req.user, 'ADMIN_UPDATE_LISTING', 'PROPERTY', req.params.id, req.body, req);
+      return successResponse(res, result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static getAuditLogs(req, res, next) {
     try {
       const limit = parseInt(req.query.limit || '50', 10);

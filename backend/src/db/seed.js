@@ -1,20 +1,27 @@
-import bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
 import db, { initDatabase } from './database.js';
+import AssistantKnowledgeService from '../services/assistantKnowledgeService.js';
+import config from '../config/env.js';
 
 export async function seedDatabase() {
   initDatabase();
+  AssistantKnowledgeService.seedProductSources();
+
+  if (config.nodeEnv === 'production') {
+    seedPropertyDataSources();
+    return;
+  }
 
   // Check if already seeded
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get().count;
   if (userCount > 0) {
-    console.log('Database already populated. Skipping duplicate seeding.');
+    console.log('Core users already populated. Checking property data sources...');
+    seedPropertyDataSources();
     return;
   }
 
   console.log('Seeding Griha Saathi database with launch regions and realistic entities...');
 
-  const passwordHash = await bcrypt.hash('GrihaSaathi@2026', 10);
   const now = new Date().toISOString();
 
   // 1. Seed Users (Admin, Landlords, Renters)
@@ -64,8 +71,8 @@ export async function seedDatabase() {
   ];
 
   const insertUser = db.prepare(`
-    INSERT INTO users (id, email, password_hash, full_name, phone_number, is_phone_verified, is_email_verified, active_role, terms_accepted_at, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, 1, 1, ?, ?, ?, ?)
+    INSERT INTO users (id, email, password_hash, full_name, phone_number, is_phone_verified, is_email_verified, active_role, is_active, terms_accepted_at, created_at, updated_at)
+    VALUES (?, ?, NULL, ?, ?, 0, 0, ?, 0, ?, ?, ?)
   `);
 
   const insertUserRole = db.prepare(`
@@ -84,7 +91,7 @@ export async function seedDatabase() {
   `);
 
   for (const u of users) {
-    insertUser.run(u.id, u.email, passwordHash, u.fullName, u.phone, u.role, now, now, now);
+    insertUser.run(u.id, u.email, u.fullName, u.phone, u.role, now, now, now);
     insertUserRole.run(uuidv4(), u.id, u.role, now);
 
     if (u.role === 'LANDLORD') {
@@ -355,8 +362,8 @@ export async function seedDatabase() {
     INSERT INTO properties (
       id, landlord_id, title, description, category, monthly_rent_paise, security_deposit_paise,
       maintenance_paise, furnishing, bedrooms, bathrooms, balconies, carpet_area_sqft, floor_number,
-      total_floors, preferred_tenants, available_from, status, view_count, save_count, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', 45, 12, ?, ?)
+      total_floors, preferred_tenants, available_from, status, view_count, save_count, is_demo, source_type, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE', 45, 12, 1, 'DEMO_SEED', ?, ?)
   `);
 
   const insertLoc = db.prepare(`
@@ -533,7 +540,481 @@ export async function seedDatabase() {
     now
   );
 
+  // 8. Seed Property Data Acquisition & Intelligence Sources
+  seedPropertyDataSources();
+
   console.log('Database seeded successfully with users, regional properties, negotiations, and DPDP verification records.');
+}
+
+export function seedPropertyDataSources() {
+  const now = new Date().toISOString();
+
+  const sources = [
+    {
+      id: 'src-direct-landlord',
+      name: 'direct_landlord',
+      displayName: 'Direct Landlord Listings',
+      sourceType: 'DIRECT',
+      status: 'APPROVED',
+      baseUrl: 'https://grihasaathi.in',
+      rateLimit: 60,
+      syncFrequency: 60,
+      isActive: 1,
+      permission: {
+        permissionStatus: 'APPROVED',
+        agreementRef: 'DIRECT-TERMS-OF-SERVICE-2026',
+        permittedFields: JSON.stringify([
+          'title', 'description', 'category', 'rent', 'deposit', 'maintenance',
+          'bedrooms', 'bathrooms', 'balconies', 'carpetArea', 'furnishing',
+          'location', 'amenities', 'images', 'contact'
+        ]),
+        usageRights: JSON.stringify(['SEARCH_INDEX', 'FULL_DISPLAY', 'TENANCY_DEAL']),
+        imageRights: 'FULL_DISPLAY',
+        contactRights: 'DIRECT',
+        notes: 'Direct landlord first-party verified submissions under Griha Saathi landlord agreement.',
+      }
+    },
+    {
+      id: 'src-partner-feed',
+      name: 'partner_feed',
+      displayName: 'Authorized Real Estate Partner Feed',
+      sourceType: 'PARTNER_FEED',
+      status: 'APPROVED',
+      baseUrl: 'https://partners.grihasaathi.in/feeds/v1',
+      rateLimit: 120,
+      syncFrequency: 720,
+      isActive: 1,
+      permission: {
+        permissionStatus: 'APPROVED',
+        agreementRef: 'AGR-2026-GS-PF01',
+        permittedFields: JSON.stringify([
+          'title', 'description', 'category', 'rent', 'deposit', 'maintenance',
+          'bedrooms', 'bathrooms', 'carpetArea', 'furnishing',
+          'location', 'amenities', 'images', 'contact'
+        ]),
+        usageRights: JSON.stringify(['SEARCH_INDEX', 'VERIFIED_DISCOVERY']),
+        imageRights: 'FULL_DISPLAY',
+        contactRights: 'MASKED_ONLY',
+        notes: 'Authorized real estate agency syndication agreement with verified inventory guarantee.',
+      }
+    },
+    {
+      id: 'src-99acres',
+      name: '99acres',
+      displayName: '99acres Property Portal',
+      sourceType: 'PUBLIC_SCRAPE',
+      status: 'DISABLED',
+      baseUrl: 'https://www.99acres.com',
+      rateLimit: 10,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: JSON.stringify([]),
+        usageRights: JSON.stringify([]),
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'STRICTLY DISABLED: No extraction permitted pending formal written API data license. Bypassing CAPTCHA/login strictly forbidden.',
+      }
+    },
+    {
+      id: 'src-magicbricks',
+      name: 'magicbricks',
+      displayName: 'Magicbricks Portal',
+      sourceType: 'PUBLIC_SCRAPE',
+      status: 'DISABLED',
+      baseUrl: 'https://www.magicbricks.com',
+      rateLimit: 10,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: JSON.stringify([]),
+        usageRights: JSON.stringify([]),
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'STRICTLY DISABLED: No extraction permitted pending formal written API data license. Bypassing CAPTCHA/login strictly forbidden.',
+      }
+    },
+    {
+      id: 'src-housing',
+      name: 'housing',
+      displayName: 'Housing.com Portal',
+      sourceType: 'PUBLIC_SCRAPE',
+      status: 'DISABLED',
+      baseUrl: 'https://housing.com',
+      rateLimit: 10,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: JSON.stringify([]),
+        usageRights: JSON.stringify([]),
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'STRICTLY DISABLED: No extraction permitted pending formal written API data license. Bypassing CAPTCHA/login strictly forbidden.',
+      }
+    },
+    {
+      id: 'src-nobroker',
+      name: 'nobroker',
+      displayName: 'NoBroker Portal',
+      sourceType: 'PUBLIC_SCRAPE',
+      status: 'DISABLED',
+      baseUrl: 'https://www.nobroker.in',
+      rateLimit: 10,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: JSON.stringify([]),
+        usageRights: JSON.stringify([]),
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'STRICTLY DISABLED: No extraction permitted pending formal written API data license. Bypassing CAPTCHA/login strictly forbidden.',
+      }
+    },
+    {
+      id: 'src-housing-board',
+      name: 'housing_board',
+      displayName: 'Northern India Housing Board Registry',
+      sourceType: 'HOUSING_BOARD',
+      status: 'APPROVED',
+      baseUrl: 'https://dda.gov.in',
+      rateLimit: 60,
+      syncFrequency: 1440,
+      isActive: 1,
+      permission: {
+        permissionStatus: 'APPROVED',
+        agreementRef: 'GOI-RERA-PUBLIC-GAZETTE-2026',
+        permittedFields: JSON.stringify([
+          'title', 'property_type', 'bhk', 'monthly_rent', 'carpet_area_sqft',
+          'locality', 'city', 'state', 'pin_code', 'latitude', 'longitude'
+        ]),
+        usageRights: JSON.stringify(['PUBLIC_GAZETTE_REPRODUCTION', 'NON_COMMERCIAL_DISPLAY']),
+        imageRights: 'ORIGINAL_HOST_ONLY',
+        contactRights: 'MASKED_ONLY',
+        notes: 'Approved public registry for government-allotted rental housing across Delhi, Punjab, Haryana, HP, and J&K.',
+      }
+    },
+    {
+      id: 'src-authorized-broker',
+      name: 'authorized_broker',
+      displayName: 'Authorized Broker Listings',
+      sourceType: 'BROKER_FEED',
+      status: 'APPROVED',
+      baseUrl: 'https://grihasaathi.in/brokers/authorized',
+      rateLimit: 60,
+      syncFrequency: 720,
+      isActive: 1,
+      permission: {
+        permissionStatus: 'APPROVED',
+        agreementRef: 'GS-BROKER-AUTH-2026',
+        permittedFields: JSON.stringify([
+          'title', 'description', 'category', 'rent', 'deposit', 'maintenance',
+          'bedrooms', 'bathrooms', 'carpetArea', 'carpetAreaSqft', 'furnishing',
+          'parking', 'floorNumber', 'totalFloors', 'availableFrom',
+          'location', 'amenities', 'images', 'contact', 'landlord'
+        ]),
+        usageRights: JSON.stringify(['SEARCH_INDEX', 'FULL_DISPLAY', 'VERIFIED_DISCOVERY']),
+        imageRights: 'FULL_DISPLAY',
+        contactRights: 'MASKED_ONLY',
+        notes: 'Approved channel for RERA-registered brokers and owner-authorized representatives with signed authorization reference.',
+      }
+    },
+    {
+      id: 'src-squareyards',
+      name: 'squareyards',
+      displayName: 'Square Yards Partner API',
+      sourceType: 'PARTNER_PORTAL',
+      status: 'DISABLED',
+      baseUrl: 'https://www.squareyards.com',
+      rateLimit: 20,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: '[]',
+        usageRights: '[]',
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'Blocked by default: requires commercial API/developer feed agreement (connect@squareyards.com) and API credentials. Akamai WAF bypass prohibited.',
+      }
+    },
+    {
+      id: 'src-property-management',
+      name: 'property_management',
+      displayName: 'Authorized Property Management Companies',
+      sourceType: 'PARTNER_FEED',
+      status: 'APPROVED',
+      baseUrl: 'https://grihasaathi.in/partners/pms',
+      rateLimit: 60,
+      syncFrequency: 720,
+      isActive: 1,
+      permission: {
+        permissionStatus: 'APPROVED',
+        agreementRef: 'GS-PMS-MSA-2026',
+        permittedFields: JSON.stringify([
+          'title', 'description', 'category', 'rent', 'deposit', 'maintenance',
+          'bedrooms', 'bathrooms', 'carpetArea', 'carpetAreaSqft', 'furnishing',
+          'parking', 'floorNumber', 'totalFloors', 'availableFrom',
+          'location', 'amenities', 'images', 'contact', 'landlord'
+        ]),
+        usageRights: JSON.stringify(['SEARCH_INDEX', 'FULL_DISPLAY', 'VERIFIED_DISCOVERY']),
+        imageRights: 'FULL_DISPLAY',
+        contactRights: 'DIRECT',
+        notes: 'Authorized feed for residential property management firms with verified management agreements.',
+      }
+    },
+    {
+      id: 'src-developer-inventory',
+      name: 'developer_inventory',
+      displayName: 'Authorized Builder & Developer Inventories',
+      sourceType: 'PARTNER_FEED',
+      status: 'APPROVED',
+      baseUrl: 'https://grihasaathi.in/partners/developers',
+      rateLimit: 60,
+      syncFrequency: 720,
+      isActive: 1,
+      permission: {
+        permissionStatus: 'APPROVED',
+        agreementRef: 'GS-DEV-RERA-2026',
+        permittedFields: JSON.stringify([
+          'title', 'description', 'category', 'rent', 'deposit', 'maintenance',
+          'bedrooms', 'bathrooms', 'carpetArea', 'carpetAreaSqft', 'furnishing',
+          'parking', 'floorNumber', 'totalFloors', 'availableFrom',
+          'location', 'amenities', 'images', 'contact', 'landlord'
+        ]),
+        usageRights: JSON.stringify(['SEARCH_INDEX', 'FULL_DISPLAY', 'VERIFIED_DISCOVERY']),
+        imageRights: 'FULL_DISPLAY',
+        contactRights: 'DIRECT',
+        notes: 'Authorized feed for RERA-registered builders/developers leasing ready residential units.',
+      }
+    },
+    {
+      id: 'src-nestaway',
+      name: 'nestaway',
+      displayName: 'NestAway Partner API',
+      sourceType: 'PARTNER_PORTAL',
+      status: 'DISABLED',
+      baseUrl: 'https://www.nestaway.com',
+      rateLimit: 20,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: '[]',
+        usageRights: '[]',
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'Blocked pending commercial PMS / partner feed agreement and NESTAWAY_API_KEY.',
+      }
+    },
+    {
+      id: 'src-makaan',
+      name: 'makaan',
+      displayName: 'Makaan Partner API',
+      sourceType: 'PARTNER_PORTAL',
+      status: 'DISABLED',
+      baseUrl: 'https://www.makaan.com',
+      rateLimit: 20,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: '[]',
+        usageRights: '[]',
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'Blocked pending Elara/REA commercial partner syndication agreement and MAKAAN_PARTNER_TOKEN.',
+      }
+    },
+    {
+      id: 'src-realestateindia',
+      name: 'realestateindia',
+      displayName: 'RealEstateIndia Partner API',
+      sourceType: 'PARTNER_PORTAL',
+      status: 'DISABLED',
+      baseUrl: 'https://www.realestateindia.com',
+      rateLimit: 20,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: '[]',
+        usageRights: '[]',
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'Blocked pending B2B syndication agreement and REALESTATEINDIA_API_KEY.',
+      }
+    },
+    {
+      id: 'src-commonfloor',
+      name: 'commonfloor',
+      displayName: 'CommonFloor Partner API',
+      sourceType: 'PARTNER_PORTAL',
+      status: 'DISABLED',
+      baseUrl: 'https://www.commonfloor.com',
+      rateLimit: 20,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: '[]',
+        usageRights: '[]',
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'Blocked pending Quikr/CommonFloor commercial feed agreement and COMMONFLOOR_API_KEY.',
+      }
+    },
+    {
+      id: 'src-proptiger',
+      name: 'proptiger',
+      displayName: 'PropTiger Partner API',
+      sourceType: 'PARTNER_PORTAL',
+      status: 'DISABLED',
+      baseUrl: 'https://www.proptiger.com',
+      rateLimit: 20,
+      syncFrequency: 1440,
+      isActive: 0,
+      permission: {
+        permissionStatus: 'DISABLED',
+        agreementRef: null,
+        permittedFields: '[]',
+        usageRights: '[]',
+        imageRights: 'NONE',
+        contactRights: 'PROHIBITED',
+        notes: 'Blocked pending Elara/REA commercial partner feed agreement and PROPTIGER_PARTNER_TOKEN.',
+      }
+    }
+  ];
+
+  const insertSource = db.prepare(`
+    INSERT OR IGNORE INTO property_sources (
+      id, name, display_name, source_type, status, base_url, rate_limit_per_minute, sync_frequency_minutes, is_active, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const insertPermission = db.prepare(`
+    INSERT OR IGNORE INTO data_source_permissions (
+      id, source_id, permission_status, agreement_reference, permitted_fields, usage_rights,
+      image_usage_rights, contact_usage_rights, allowed_update_frequency_minutes, data_retention_days,
+      notes, last_permission_review_at, reviewed_by, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const s of sources) {
+    insertSource.run(
+      s.id, s.name, s.displayName, s.sourceType, s.status, s.baseUrl, s.rateLimit, s.syncFrequency, s.isActive, now, now
+    );
+    insertPermission.run(
+      uuidv4(), s.id, s.permission.permissionStatus, s.permission.agreementRef,
+      s.permission.permittedFields, s.permission.usageRights, s.permission.imageRights,
+      s.permission.contactRights, s.syncFrequency, 365, s.permission.notes, now,
+      'usr-admin-001', now, now
+    );
+  }
+
+  // Link existing seeded properties to direct landlord source and create availability records
+  const existingProps = db.prepare('SELECT id, available_from FROM properties').all();
+  const updatePropSource = db.prepare(`
+    UPDATE properties 
+    SET source_id = 'src-direct-landlord',
+        availability_status = 'OWNER_CONFIRMED',
+        data_freshness_score = 1.0,
+        last_synced_at = ?
+    WHERE id = ? AND (source_id IS NULL OR source_id = '')
+  `);
+
+  const insertAvailability = db.prepare(`
+    INSERT OR REPLACE INTO property_availability (
+      id, property_id, status, confidence_score, last_confirmed_at, last_checked_at, confirmation_method, expires_at, notes, created_at, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const p of existingProps) {
+    updatePropSource.run(now, p.id);
+    insertAvailability.run(
+      uuidv4(),
+      p.id,
+      'OWNER_CONFIRMED',
+      1.0,
+      now,
+      now,
+      'DIRECT_LANDLORD',
+      null,
+      'First-party verified listing',
+      now,
+      now
+    );
+  }
+
+  // Reconcile source_id & honest 5-state verification_status without overwriting admin/owner verification
+  db.prepare(`
+    UPDATE properties SET source_id = 'src-housing-board', poster_category = 'HOUSING_BOARD'
+    WHERE source_type = 'GOVT_HOUSING_BOARD' AND (source_id IS NULL OR source_id = 'src-direct-landlord')
+  `).run();
+
+  db.prepare(`
+    UPDATE properties SET source_id = 'src-partner-feed', poster_category = 'PARTNER_SYNDICATE'
+    WHERE source_type = 'VERIFIED_PARTNER' AND (source_id IS NULL OR source_id = 'src-direct-landlord')
+  `).run();
+
+  db.prepare(`
+    UPDATE properties SET verification_status = 'OWNER_VERIFIED'
+    WHERE is_demo = 0 AND source_type = 'DIRECT_LANDLORD' AND verification_evidence IS NOT NULL
+      AND (verification_status IS NULL OR verification_status = 'UNVERIFIED')
+  `).run();
+
+  db.prepare(`
+    UPDATE properties SET verification_status = 'SOURCE_CONFIRMED'
+    WHERE is_demo = 0 AND source_type IN ('GOVT_HOUSING_BOARD', 'VERIFIED_PARTNER', 'AUTHORIZED_BROKER')
+      AND (verification_status IS NULL OR verification_status = 'UNVERIFIED')
+  `).run();
+
+  // Backfill honest initial verification history rows ONLY for listings that have none
+  const propsWithoutHist = db.prepare(`
+    SELECT p.id, p.verification_status, p.verification_evidence, p.source_type, p.availability_status, p.created_at, p.updated_at
+    FROM properties p
+    LEFT JOIN property_verification_history vh ON p.id = vh.property_id
+    WHERE vh.id IS NULL AND p.deleted_at IS NULL
+  `).all();
+
+  const insertHist = db.prepare(`
+    INSERT INTO property_verification_history (
+      id, property_id, verification_status, owner_identity_verified, property_existence_verified,
+      ownership_authority_verified, availability_confirmed, verification_method, verified_by, notes, verified_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  for (const row of propsWithoutHist) {
+    const vStat = row.verification_status || 'UNVERIFIED';
+    const hasEvidence = Boolean(row.verification_evidence);
+    insertHist.run(
+      uuidv4(),
+      row.id,
+      vStat,
+      vStat === 'OWNER_VERIFIED' || vStat === 'FULLY_VERIFIED' ? 1 : 0,
+      vStat === 'PROPERTY_VERIFIED' || vStat === 'FULLY_VERIFIED' ? 1 : 0,
+      hasEvidence ? 1 : 0,
+      row.availability_status === 'OWNER_CONFIRMED' || vStat === 'AVAILABILITY_CONFIRMED' || vStat === 'FULLY_VERIFIED' ? 1 : 0,
+      hasEvidence ? 'EVIDENCE_BACKFILL' : 'SOURCE_AUDIT_RECORD',
+      'SYSTEM_AUDIT',
+      hasEvidence ? 'Initial verification evidence recorded on file.' : 'Listed with source audit trail; awaiting owner verification evidence.',
+      row.updated_at || row.created_at || now
+    );
+  }
+
+  console.log(`Initialized ${sources.length} property data sources with strict permission controls, and linked ${existingProps.length} existing properties.`);
 }
 
 // Allow direct CLI execution: node src/db/seed.js

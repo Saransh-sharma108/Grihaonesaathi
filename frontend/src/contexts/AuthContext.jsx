@@ -10,22 +10,13 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     async function loadUser() {
-      const token = localStorage.getItem('gs_access_token');
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
       try {
         const res = await api.getMe();
         if (res.success && res.data) {
           setUser(res.data);
-        } else {
-          localStorage.removeItem('gs_access_token');
         }
       } catch (err) {
-        console.warn('Session refresh check failed:', err);
-        localStorage.removeItem('gs_access_token');
+        if (err.status !== 401) console.warn('Session check failed.');
       } finally {
         setLoading(false);
       }
@@ -34,12 +25,12 @@ export function AuthProvider({ children }) {
     loadUser();
   }, []);
 
-  const login = async (email, password) => {
+  const login = async (identifier, password) => {
     setError(null);
     try {
-      const res = await api.login({ email, password });
+      const res = await api.login({ identifier, password });
       if (res.success && res.data) {
-        localStorage.setItem('gs_access_token', res.data.accessToken);
+        if (res.data.requiresEmailVerification) return res.data;
         setUser(res.data.user);
         return res.data.user;
       }
@@ -54,12 +45,23 @@ export function AuthProvider({ children }) {
     try {
       const res = await api.register(payload);
       if (res.success && res.data) {
-        localStorage.setItem('gs_access_token', res.data.accessToken);
-        setUser(res.data.user);
-        return res.data.user;
+        return res.data;
       }
     } catch (err) {
       setError(err.message || 'Registration failed');
+      throw err;
+    }
+  };
+
+  const claimPredefinedAccount = async (payload) => {
+    setError(null);
+    try {
+      const res = await api.claimPredefinedAccount(payload);
+      if (res.success && res.data) {
+        return res.data;
+      }
+    } catch (err) {
+      setError(err.message || 'Account claim failed');
       throw err;
     }
   };
@@ -68,7 +70,6 @@ export function AuthProvider({ children }) {
     try {
       const res = await api.switchRole(targetRole);
       if (res.success && res.data) {
-        localStorage.setItem('gs_access_token', res.data.accessToken);
         setUser(res.data.user);
         return res.data.user;
       }
@@ -81,21 +82,31 @@ export function AuthProvider({ children }) {
   const logout = async () => {
     try {
       await api.logout();
-    } catch {
-      // Ignore network errors on logout
+    } finally {
+      setUser(null);
     }
-    localStorage.removeItem('gs_access_token');
-    setUser(null);
   };
 
-  // Demo shortcut login helper
-  const demoLogin = async (roleType) => {
-    if (roleType === 'LANDLORD') {
-      return login('landlord.sharma@grihasaathi.in', 'GrihaSaathi@2026');
-    } else if (roleType === 'RENTER') {
-      return login('renter.verma@grihasaathi.in', 'GrihaSaathi@2026');
-    } else if (roleType === 'ADMIN') {
-      return login('admin@grihasaathi.in', 'GrihaSaathi@2026');
+  const forgotPassword = async (email) => {
+    return api.forgotPassword({ email });
+  };
+
+  const resetPassword = async (token, newPassword) => {
+    return api.resetPassword({ token, newPassword });
+  };
+
+  const verifyEmailOtp = async (otp) => {
+    setError(null);
+    try {
+      const res = await api.verifyEmailOtp({ otp });
+      if (res.success && res.data) {
+        if (res.data.registrationExists) return res.data;
+        setUser(res.data.user);
+        return res.data.user;
+      }
+    } catch (err) {
+      setError(err.message || 'Verification failed');
+      throw err;
     }
   };
 
@@ -108,9 +119,12 @@ export function AuthProvider({ children }) {
     error,
     login,
     register,
+    claimPredefinedAccount,
     switchRole,
     logout,
-    demoLogin,
+    forgotPassword,
+    resetPassword,
+    verifyEmailOtp,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

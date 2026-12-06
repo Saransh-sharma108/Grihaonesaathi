@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validateApprovedRegionAndCity } from '../constants/regions.js';
 
 export const propertyCreateSchema = z.object({
   title: z.string().min(10, 'Title must be at least 10 characters').max(200),
@@ -28,6 +29,7 @@ export const propertyCreateSchema = z.object({
   availableFrom: z.string().min(1, 'Available from date is required'),
   location: z.object({
     state: z.string().min(2, 'State is required'),
+    district: z.string().optional(),
     city: z.string().min(2, 'City is required'),
     locality: z.string().min(2, 'Locality is required'),
     subLocality: z.string().optional(),
@@ -36,6 +38,15 @@ export const propertyCreateSchema = z.object({
     landmark: z.string().optional(),
     latitude: z.number(),
     longitude: z.number(),
+  }).superRefine((loc, ctx) => {
+    const check = validateApprovedRegionAndCity(loc.state, loc.city);
+    if (!check.valid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: check.reason,
+        path: check.region ? ['city'] : ['state'],
+      });
+    }
   }),
   amenities: z.array(z.string()).default([]),
   images: z.array(z.string().url()).min(1, 'At least one property photo is required'),
@@ -53,6 +64,10 @@ export const propertySearchSchema = z.object({
   sortBy: z.enum(['latest', 'rent_asc', 'rent_desc', 'relevance']).default('latest'),
   page: z.string().optional().default('1'),
   limit: z.string().optional().default('12'),
+});
+
+export const propertyStatusSchema = z.object({
+  status: z.enum(['ACTIVE', 'PAUSED']),
 });
 
 export const nearbySearchSchema = z.object({

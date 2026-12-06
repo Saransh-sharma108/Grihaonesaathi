@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
-import { Scale, CheckCircle2, XCircle, Clock, ArrowRight, MessageSquare, AlertCircle, X } from 'lucide-react';
+import { ArtBackground } from '../../components/art';
+import { Scale, CheckCircle2, XCircle, ArrowRight, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatINR } from '../../constants/theme';
+import { formatLocalizedDate } from '../../i18n/propertyTranslator';
 
 export function RenterNegotiationsPage() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { user } = useAuth();
   const [negotiations, setNegotiations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -36,29 +41,29 @@ export function RenterNegotiationsPage() {
   }, []);
 
   const handleAccept = async (id) => {
-    if (!confirm('Are you sure you want to accept these rental terms? This will snapshot the deal and generate a draft lease agreement.')) {
+    if (!confirm(t('renter.confirmAcceptTerms'))) {
       return;
     }
     try {
       const res = await api.acceptOffer(id);
       if (res.success) {
-        alert('Rental terms accepted! Your deal record and draft agreement have been created.');
+        alert(t('renter.alertTermsAccepted'));
         loadNegotiations();
       }
     } catch (err) {
-      alert(err.message || 'Failed to accept offer.');
+      alert(err.message || t('renter.errAcceptOffer'));
     }
   };
 
   const handleReject = async (id) => {
-    if (!confirm('Are you sure you want to decline this proposal?')) return;
+    if (!confirm(t('renter.confirmRejectOffer'))) return;
     try {
       const res = await api.rejectOffer(id);
       if (res.success) {
         loadNegotiations();
       }
     } catch (err) {
-      alert(err.message || 'Failed to decline proposal.');
+      alert(err.message || t('renter.errDeclineOffer'));
     }
   };
 
@@ -86,200 +91,194 @@ export function RenterNegotiationsPage() {
         loadNegotiations();
       }
     } catch (err) {
-      alert(err.message || 'Failed to submit counteroffer.');
+      alert(err.message || t('renter.errCounterOffer'));
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-softstone">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="badge-burgundy text-[11px]">Negotiations Hub</span>
-            <span className="text-xs text-brass-text font-semibold">Structured Terms & Counteroffers</span>
+    <div className="relative min-h-screen">
+      <ArtBackground variant="negotiations" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-sand">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <span className="badge-verified text-[11px]">{t('renter.negotiationsBadge')}</span>
+              <span className="text-xs text-brass-text font-semibold">{t('renter.negotiationsSubBadge')}</span>
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-walnut flex items-center gap-2">
+              <Scale className="w-6 h-6 text-forest" />
+              <span>{t('renter.negotiationsTitle')}</span>
+            </h1>
+            <p className="text-xs sm:text-sm text-muted mt-1">
+              {t('renter.negotiationsDesc')}
+            </p>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-walnut flex items-center gap-2">
-            <Scale className="w-6 h-6 text-burgundy" />
-            <span>Rental Negotiations</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-charcoal-muted mt-1">
-            Recorded ledger with immutable counteroffers and legally transparent term tracking
-          </p>
         </div>
-      </div>
 
-      {loading ? (
-        <div className="space-y-4">
-          {[1, 2].map((n) => (
-            <div key={n} className="h-44 bg-white rounded-heritage-lg border border-softstone animate-pulse" />
-          ))}
-        </div>
-      ) : negotiations.length > 0 ? (
-        <div className="space-y-6">
-          {negotiations.map((neg) => {
-            const isMyTurn = neg.activeProposerId !== user?.id && ['PENDING', 'COUNTEROFFER_RECEIVED'].includes(neg.status);
+        {loading ? (
+          <div className="space-y-4">
+            {[1, 2].map((n) => (
+              <div key={n} className="h-44 bg-white rounded-heritage-lg border border-sand animate-pulse" />
+            ))}
+          </div>
+        ) : negotiations.length > 0 ? (
+          <div className="space-y-6">
+            {negotiations.map((neg) => {
+              const isMyTurn = neg.activeProposerId !== user?.id && ['PENDING', 'COUNTEROFFER_RECEIVED'].includes(neg.status);
 
-            return (
-              <div key={neg.id} className="bg-white p-6 rounded-heritage-xl border border-softstone shadow-card space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-softstone pb-3">
-                  <div>
-                    <span className="text-[10px] font-bold text-brass-text uppercase tracking-wider">
-                      Negotiation Ref: {neg.id.slice(0, 8)}
-                    </span>
-                    <h3 className="font-serif font-bold text-lg text-walnut">
-                      <Link to={`/properties/${neg.propertyId}`} className="hover:text-burgundy transition-colors">
-                        {neg.propertyTitle}
-                      </Link>
-                    </h3>
-                    <p className="text-xs text-charcoal-muted">{neg.propertyLocation} • Landlord: {neg.landlordName}</p>
-                  </div>
+              return (
+                <div key={neg.id} className="bg-white p-6 rounded-heritage-xl border border-sand shadow-card space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sand pb-3">
+                    <div>
+                      <span className="text-[10px] font-bold text-brass-text uppercase tracking-wider">
+                        {t('renter.negRef')} {neg.id.slice(0, 8)}
+                      </span>
+                      <h3 className="font-serif font-bold text-lg text-walnut">
+                        <Link to={`/properties/${neg.propertyId}`} className="hover:text-forest transition-colors">
+                          {neg.propertyTitle}
+                        </Link>
+                      </h3>
+                      <p className="text-xs text-muted">{neg.propertyLocation} • {t('renter.landlordPrefix')} {neg.landlordName}</p>
+                    </div>
 
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
-                        neg.status === 'ACCEPTED'
-                          ? 'bg-olive/15 text-olive border border-olive/30'
-                          : neg.status === 'REJECTED'
-                          ? 'bg-semantic-danger-bg text-semantic-danger border border-semantic-danger/30'
-                          : 'badge-brass'
-                      }`}
-                    >
-                      {neg.status.replace('_', ' ')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Terms Overview */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-ivory rounded-heritage text-xs border border-softstone">
-                  <div>
-                    <span className="text-charcoal-muted block">Proposed Monthly Rent</span>
-                    <span className="text-base font-bold text-burgundy tabular-nums">
-                      {formatINR(neg.proposedRentRupees)} / mo
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-charcoal-muted block">Security Deposit</span>
-                    <span className="text-sm font-semibold text-charcoal tabular-nums">
-                      {formatINR(neg.proposedDepositRupees)}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-charcoal-muted block">Target Move-In Date</span>
-                    <span className="text-sm font-semibold text-charcoal">{neg.proposedMoveIn}</span>
-                  </div>
-                  <div>
-                    <span className="text-charcoal-muted block">Turn Indicator</span>
-                    <span className={`text-xs font-bold ${isMyTurn ? 'text-burgundy font-extrabold' : 'text-charcoal-muted'}`}>
-                      {isMyTurn ? '👉 Action Needed from You' : 'Awaiting Other Party'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* History Ledger */}
-                {neg.history && neg.history.length > 0 && (
-                  <div className="space-y-2 pt-2">
-                    <p className="text-xs font-bold text-walnut">Timeline & Proposals:</p>
-                    <div className="space-y-1.5 pl-3 border-l-2 border-brass/50">
-                      {neg.history.map((h, i) => (
-                        <div key={i} className="text-xs text-charcoal-muted">
-                          <span className="font-semibold text-charcoal">{h.proposerName}:</span> Proposed {formatINR(h.proposedRentRupees)}/mo on {new Date(h.createdAt).toLocaleDateString()}
-                          {h.note && <span className="italic ml-2">"{h.note}"</span>}
-                        </div>
-                      ))}
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${neg.status === 'ACCEPTED'
+                            ? 'bg-forest/15 text-forest border border-forest/30'
+                            : neg.status === 'REJECTED'
+                              ? 'bg-terracotta/10 text-terracotta border border-terracotta/30'
+                              : 'bg-brass/15 text-brass-text border border-brass/30'
+                          }`}
+                      >
+                        {t(`renter.negStatus_${neg.status}`, { defaultValue: neg.status.replace('_', ' ') })}
+                      </span>
                     </div>
                   </div>
-                )}
 
-                {/* Turn Actions */}
-                {isMyTurn && (
-                  <div className="pt-3 border-t border-softstone flex flex-wrap gap-2.5">
-                    <button
-                      onClick={() => handleAccept(neg.id)}
-                      className="btn-primary text-xs px-4 py-2"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-brass" />
-                      <span>Accept Agreed Terms</span>
-                    </button>
-                    <button
-                      onClick={() => openCounterModal(neg)}
-                      className="btn-brass text-xs px-4 py-2"
-                    >
-                      <Scale className="w-4 h-4" />
-                      <span>Make Counteroffer</span>
-                    </button>
-                    <button
-                      onClick={() => handleReject(neg.id)}
-                      className="btn-danger text-xs px-4 py-2"
-                    >
-                      <XCircle className="w-4 h-4" />
-                      <span>Decline</span>
-                    </button>
+                  {/* Terms Overview */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-ivory rounded-heritage text-xs border border-sand">
+                    <div>
+                      <span className="text-muted block">{t('renter.proposedRentMo')}</span>
+                      <span className="text-base font-bold text-forest tabular-nums">
+                        {formatINR(neg.proposedRentRupees)} {t('property.perMonth')}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-muted block">{t('property.deposit')}</span>
+                      <span className="text-sm font-semibold text-graphite tabular-nums">
+                        {formatINR(neg.proposedDepositRupees)}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-muted block">{t('renter.targetMoveIn')}</span>
+                      <span className="text-sm font-semibold text-graphite">{formatLocalizedDate(neg.proposedMoveIn, lang) || neg.proposedMoveIn}</span>
+                    </div>
+                    <div>
+                      <span className="text-muted block">{t('renter.turnIndicator')}</span>
+                      <span className={`text-xs font-bold ${isMyTurn ? 'text-forest font-extrabold' : 'text-muted'}`}>
+                        {isMyTurn ? t('renter.actionNeeded') : t('renter.awaitingOtherParty')}
+                      </span>
+                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="p-12 text-center bg-white rounded-heritage-lg border border-softstone space-y-3">
-          <Scale className="w-12 h-12 text-brass mx-auto" />
-          <h2 className="font-serif text-lg font-bold text-walnut">No active negotiations</h2>
-          <p className="text-xs text-charcoal-muted max-w-sm mx-auto">
-            When you make an offer on any rental property or receive a landlord proposal, it appears here for recorded tracking.
-          </p>
-          <Link to="/search" className="btn-primary text-xs inline-flex mt-2">
-            Browse Properties
-          </Link>
-        </div>
-      )}
+
+                  {/* Negotiation Action Buttons */}
+                  {isMyTurn && (
+                    <div className="flex flex-wrap items-center gap-3 pt-2">
+                      <button
+                        onClick={() => handleAccept(neg.id)}
+                        className="btn-primary text-xs !py-2 !px-4 inline-flex items-center gap-1.5 font-bold"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-brass" />
+                        <span>{t('renter.acceptTermsBtn')}</span>
+                      </button>
+                      <button
+                        onClick={() => openCounterModal(neg)}
+                        className="btn-secondary text-xs !py-2 !px-4 inline-flex items-center gap-1.5"
+                      >
+                        <Scale className="w-4 h-4 text-forest" />
+                        <span>{t('renter.counterOfferBtn')}</span>
+                      </button>
+                      <button
+                        onClick={() => handleReject(neg.id)}
+                        className="btn-secondary !text-terracotta !border-terracotta/30 hover:!bg-terracotta/10 text-xs !py-2 !px-3 inline-flex items-center gap-1"
+                      >
+                        <XCircle className="w-4 h-4" />
+                        <span>{t('renter.declineOfferBtn')}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="p-12 text-center bg-white rounded-heritage-lg border border-sand space-y-3">
+            <Scale className="w-12 h-12 text-brass mx-auto" />
+            <h2 className="font-serif text-lg font-bold text-walnut">{t('renter.noNegotiationsTitle')}</h2>
+            <p className="text-xs text-muted max-w-sm mx-auto">
+              {t('renter.noNegotiationsDesc')}
+            </p>
+            <Link to="/search" className="btn-primary text-xs mt-3 inline-flex">
+              {t('renter.browseVerifiedHomes')}
+            </Link>
+          </div>
+        )}
+      </div>
 
       {/* Counteroffer Modal */}
       {counterModalOpen && activeNeg && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white w-full max-w-lg rounded-heritage-xl border border-brass/40 shadow-modal p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-softstone pb-3">
-              <h3 className="font-serif font-bold text-lg text-walnut">Submit Counteroffer</h3>
-              <button
-                onClick={() => setCounterModalOpen(false)}
-                className="p-1.5 text-charcoal-muted hover:text-charcoal"
-              >
-                <X className="w-5 h-5" />
-              </button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-deepGreen/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-heritage-xl max-w-md w-full p-6 shadow-modal border border-sand relative">
+            <button
+              onClick={() => setCounterModalOpen(false)}
+              className="absolute top-4 right-4 text-muted hover:text-walnut p-2 rounded-heritage min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label={t('common.close')}
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2.5 rounded-heritage bg-forest/10 text-forest">
+                <Scale className="w-5 h-5 text-brass" />
+              </div>
+              <div>
+                <h2 className="font-serif font-bold text-lg text-walnut">{t('renter.counterOfferBtn')}</h2>
+                <p className="text-xs text-muted truncate max-w-[280px]">{activeNeg.propertyTitle}</p>
+              </div>
             </div>
 
             <form onSubmit={submitCounter} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-1">
-                  Proposed Monthly Rent (₹/month) *
-                </label>
+                <label className="block text-xs font-semibold text-graphite mb-1">{t('renter.counterProposedRent')}</label>
                 <input
                   type="number"
                   required
+                  min="1000"
+                  step="500"
                   value={counterRent}
                   onChange={(e) => setCounterRent(e.target.value)}
-                  className="input-heritage text-sm tabular-nums"
+                  className="input-heritage text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-1">
-                  Security Deposit (₹) *
-                </label>
+                <label className="block text-xs font-semibold text-graphite mb-1">{t('renter.counterDeposit')}</label>
                 <input
                   type="number"
                   required
+                  min="0"
+                  step="1000"
                   value={counterDeposit}
                   onChange={(e) => setCounterDeposit(e.target.value)}
-                  className="input-heritage text-sm tabular-nums"
+                  className="input-heritage text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-1">
-                  Proposed Move-In Date *
-                </label>
+                <label className="block text-xs font-semibold text-graphite mb-1">{t('renter.targetMoveIn')}</label>
                 <input
                   type="date"
                   required
@@ -290,32 +289,30 @@ export function RenterNegotiationsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-charcoal mb-1">
-                  Note to Landlord (Optional)
-                </label>
+                <label className="block text-xs font-semibold text-graphite mb-1">{t('renter.counterNoteLabel')}</label>
                 <textarea
-                  rows="2"
+                  rows={3}
+                  placeholder={t('renter.counterNotePlaceholder')}
                   value={counterNote}
                   onChange={(e) => setCounterNote(e.target.value)}
-                  placeholder="e.g. Willing to sign for 2 years if rent is ₹22,000"
-                  className="input-heritage text-xs"
+                  className="input-heritage text-sm py-2"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setCounterModalOpen(false)}
-                  className="btn-secondary text-xs"
+                  className="btn-secondary flex-1 text-xs"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="btn-primary text-xs"
+                  className="btn-primary flex-1 text-xs font-bold"
                 >
-                  {submitting ? 'Submitting...' : 'Send Counteroffer'}
+                  {submitting ? t('renter.transmitting') : t('renter.counterOfferBtn')}
                 </button>
               </div>
             </form>

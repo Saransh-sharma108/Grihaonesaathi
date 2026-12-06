@@ -3,7 +3,13 @@ import db from '../db/database.js';
 
 export function recordAuditLog(actor, action, resourceType, resourceId, details = {}, req = null) {
   try {
-    const ip = req ? req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress : null;
+    const rawIp = req?.ip || null;
+    const normalizedIp = rawIp ? String(rawIp).replace(/^::ffff:/i, '') : '';
+    const ip = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(normalizedIp)
+      ? `${normalizedIp.split('.').slice(0, 3).join('.')}.0`
+      : normalizedIp.includes(':')
+        ? `${normalizedIp.split(':').slice(0, 4).join(':')}::`
+        : null;
     const userAgent = req ? req.headers['user-agent'] : null;
 
     db.prepare(`

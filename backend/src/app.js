@@ -6,9 +6,15 @@ import config from './config/env.js';
 import apiRoutes from './routes/index.js';
 import { globalLimiter } from './middleware/rateLimiter.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { propertyImageDirectory } from './services/propertyImageService.js';
 
 export function createApp() {
   const app = express();
+  const allowedOrigins = new Set([config.corsOrigin, config.frontendUrl]);
+  if (config.nodeEnv !== 'production') {
+    allowedOrigins.add('http://localhost:5173');
+    allowedOrigins.add('http://127.0.0.1:5173');
+  }
 
   // 1. Security Headers with Helmet
   app.use(
@@ -18,10 +24,24 @@ export function createApp() {
     })
   );
 
+  app.use('/uploads/property-images', express.static(propertyImageDirectory, {
+    dotfiles: 'deny',
+    index: false,
+    immutable: true,
+    maxAge: '1y',
+    setHeaders(res) {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  }));
+
   // 2. CORS Configuration
   app.use(
     cors({
-      origin: [config.corsOrigin, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: (origin, callback) => {
+        if (!origin) return callback(null, true);
+        if (allowedOrigins.has(origin)) return callback(null, true);
+        return callback(new Error('Origin is not allowed by CORS.'));
+      },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
       allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],

@@ -16,7 +16,7 @@ export const globalLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 20, // 20 login/register attempts per 15 minutes
+  max: process.env.NODE_ENV === 'test' ? 1000 : process.env.NODE_ENV === 'production' ? 10 : 30,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -24,6 +24,20 @@ export const authLimiter = rateLimit({
     error: {
       code: 'AUTH_RATE_LIMIT',
       message: 'Too many authentication attempts. Please wait 15 minutes before retrying.',
+    },
+  },
+});
+
+export const assistantLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'test' ? 1000 : 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'ASSISTANT_RATE_LIMIT',
+      message: 'Too many assistant requests. Please wait a few minutes before trying again.',
     },
   },
 });

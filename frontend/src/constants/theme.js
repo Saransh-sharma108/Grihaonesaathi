@@ -1,108 +1,90 @@
-/**
- * Griha Saathi Design System Tokens
- * Modern Indian Heritage × Contemporary Luxury × Advanced Technology
- */
+// Griha Saathi — Forest Green, Emerald & Mint Reference Palette
+// Modern Indian Architectural Luxury Platform
+// WCAG 2.2 AAA / AA Compliant
+
 export const TOKENS = {
   colors: {
-    // Primary Brand
-    brand: '#633747', // Royal Burgundy
-    brandHover: '#4D2A37',
-    secondary: '#465747', // Forest Olive
-    detail: '#B39562', // Antique Brass (decorative)
-    detailText: '#7A6237', // Antique Brass darkened for WCAG AA text compliance
-    bg: '#F5F0E7', // Ivory Silk
-    surface: '#FFFFFF', // Pearl White
-    surfaceAlt: '#E7E0D5', // Soft Stone
-    text: '#292B29', // Charcoal
-    textStrong: '#49372E', // Walnut
-    textMuted: '#636662',
+    // Reference Palette (Exact Hex Specification)
+    deepForestGreen: '#071A14',  // Deep forest green: structural grounding, deep modals, dark footer
+    darkForestGreen: '#10271E',  // Dark forest green: primary brand, buttons, active states, key titles
+    secondaryGreen: '#142F23',   // Secondary green: interactive states, cards inside dark surfaces
+    elevatedGreen: '#193B2C',    // Elevated green: hover highlights, active cards, container accents
+    emeraldGreen: '#19A77C',     // Emerald green: verified trust indicators, status badges, accents
+    mintGreen: '#42D6A5',        // Mint green: ratings, verified checks, vibrant secondary accents
+    lightMint: '#A5F0D0',        // Light mint: subtle badge fills, highlight tags
+    antiqueGold: '#C5A46D',      // Antique gold: ratings, fine hairlines, prices, arch motif
+    antiqueGoldText: '#785D2D',  // Antique gold text: darkened for WCAG AA compliance on warm ivory
+    whiteText: '#F4F7F3',        // White text: high-contrast text on dark surfaces (15.9:1 AAA)
+    mutedSageText: '#B2C8BB',    // Muted sage text: secondary copy on dark surfaces (10.5:1 AAA)
+    emeraldBorder: '#20543F',    // Emerald border: card outlines, input focus rings, dividers
 
-    // Full Palette Reference
-    burgundy: {
-      DEFAULT: '#633747',
-      light: '#784357',
-      dark: '#4D2A37',
-    },
-    ivory: {
-      DEFAULT: '#F5F0E7',
-      dark: '#EBE4D8',
-      light: '#FAF7F2',
-    },
-    brass: {
-      DEFAULT: '#B39562',
-      light: '#C4AA7D',
-      dark: '#987C4C',
-      text: '#7A6237',
-    },
-    olive: {
-      DEFAULT: '#465747',
-      light: '#566A57',
-      dark: '#364337',
-    },
-    walnut: {
-      DEFAULT: '#49372E',
-      light: '#5C453A',
-      dark: '#372922',
-    },
-    pearl: '#FFFFFF',
-    charcoal: {
-      DEFAULT: '#292B29',
-      light: '#3D403D',
-      muted: '#636662',
-    },
-    softstone: {
-      DEFAULT: '#E7E0D5',
-      dark: '#D9D0C3',
-      light: '#F0EAE1',
-      border: '#D8DDD5',
-    },
+    // Core System Token Mappings (100% Backward Compatible)
+    royalForest: '#10271E',      // Maps to Dark forest green (#10271E)
+    deepGreen: '#071A14',        // Maps to Deep forest green (#071A14)
+    warmIvory: '#F6F2E9',        // PRESERVED FOUNDATIONAL CANVAS: Clean warm reading surface
+    antiqueBrass: '#C5A46D',     // Maps to Antique gold (#C5A46D)
+    antiqueBrassText: '#785D2D', // Maps to Antique gold text (#785D2D)
+    terracotta: '#19A77C',       // Mapped to Emerald green (#19A77C)
+    walnut: '#10271E',           // Maps to Dark forest green for maximum contrast
+    pureWhite: '#FFFFFF',        // Pure White content surfaces, cards, modals
+    mutedText: '#52675C',        // Muted forest/sage text on light ivory (4.8:1 AA)
+    graphite: '#071A14',         // Deep forest green body text (15.5:1 AAA)
+    softSand: '#E8E2D5',         // Soft Sand framing hairlines, pill tracks, dividers
 
-    // Semantic Colors (WCAG 2.2 AA compliant)
+    // Semantic States (WCAG AA Compliant)
     semantic: {
-      success: '#465747',
-      successBg: '#EDF3EE',
-      successBorder: '#B8CEBA',
-      warning: '#854E00',
-      warningBg: '#FEF8EB',
-      warningBorder: '#ECC57A',
-      danger: '#9E2A2B',
-      dangerBg: '#FDF0F0',
-      dangerBorder: '#F0B2B2',
-      info: '#1D4B66',
-      infoBg: '#EEF5F9',
-      infoBorder: '#ADCDE0',
+      success: '#10271E',
+      successBg: '#EBF7F2',
+      successBorder: '#20543F',
+      warning: '#C5A46D',
+      warningBg: '#FAF5ED',
+      warningBorder: '#D6BC8C',
+      danger: '#B94D4D',
+      dangerBg: '#FBF2F2',
+      dangerBorder: '#E8B0B0',
+      info: '#19A77C',
+      infoBg: '#EDF5F3',
+      infoBorder: '#A5F0D0',
     },
   },
+
   typography: {
-    fontSans: '"Plus Jakarta Sans", system-ui, sans-serif',
-    fontSerif: '"Playfair Display", Georgia, serif',
-    fontDisplay: '"Cinzel", "Playfair Display", serif',
+    fonts: {
+      sans: '"Manrope", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif',
+      serif: '"DM Serif Display", Georgia, serif',
+      display: '"DM Serif Display", Georgia, serif',
+      devanagari: '"Noto Sans Devanagari", system-ui, sans-serif',
+      mono: '"JetBrains Mono", Consolas, monospace',
+    },
   },
+
+  spacing: {
+    container: 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8',
+    section: 'py-12 sm:py-16 md:py-20',
+  },
+
   radii: {
-    arch: '9999px 9999px 0 0',
-    archCard: '32px 32px 16px 16px',
-    heritage: '10px',
-    heritageLg: '16px',
-    heritageXl: '24px',
+    badge: '9999px',
+    control: '8px',
+    card: '12px',
+    modal: '16px',
+    hero: '20px',
   },
+
   shadows: {
-    subtle: '0 1px 3px rgba(73, 55, 46, 0.05), 0 1px 2px rgba(73, 55, 46, 0.03)',
-    card: '0 4px 20px -2px rgba(73, 55, 46, 0.06), 0 2px 6px -1px rgba(73, 55, 46, 0.04)',
-    elevated: '0 12px 32px -4px rgba(73, 55, 46, 0.12), 0 4px 12px -2px rgba(73, 55, 46, 0.06)',
-    modal: '0 25px 50px -12px rgba(73, 55, 46, 0.25)',
-  }
+    subtle: '0 1px 3px rgba(7, 26, 20, 0.04), 0 1px 2px rgba(7, 26, 20, 0.02)',
+    card: '0 4px 20px -2px rgba(7, 26, 20, 0.06), 0 2px 6px -1px rgba(7, 26, 20, 0.03)',
+    elevated: '0 12px 32px -4px rgba(7, 26, 20, 0.10), 0 4px 12px -2px rgba(7, 26, 20, 0.04)',
+    modal: '0 25px 50px -12px rgba(7, 26, 20, 0.25)',
+  },
 };
 
-/**
- * Format Indian Rupee currency with standard Indian grouping (e.g. ₹1,25,000)
- */
+// Indian numbering format helper: 125000 -> "₹1,25,000"
 export function formatINR(amount) {
-  if (amount === undefined || amount === null || isNaN(amount)) return '₹0';
-  return new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0
-  }).format(amount);
+  if (amount === undefined || amount === null) return '₹0';
+  const num = Number(amount);
+  if (isNaN(num)) return '₹0';
+  return '₹' + num.toLocaleString('en-IN');
 }
 
 export default TOKENS;

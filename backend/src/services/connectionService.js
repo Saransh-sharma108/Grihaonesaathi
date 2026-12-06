@@ -1,58 +1,76 @@
 import { v4 as uuidv4 } from 'uuid';
 import db from '../db/database.js';
 
+function connectionError(message, statusCode, code) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  error.code = code;
+  error.isOperational = true;
+  return error;
+}
+
 export class ConnectionService {
   static sendRequest(renterId, propertyId) {
-    const prop = db.prepare('SELECT id, landlord_id, title FROM properties WHERE id = ?').get(propertyId);
+    const prop = db.prepare(`
+      SELECT id, landlord_id, title
+      FROM properties
+      WHERE id = ? AND status = 'ACTIVE' AND deleted_at IS NULL
+    `).get(propertyId);
     if (!prop) {
-      const error = new Error('Property listing not found.');
-      error.statusCode = 404;
-      throw error;
+      throw connectionError('Property listing not found.', 404, 'PROPERTY_NOT_FOUND');
     }
 
     if (prop.landlord_id === renterId) {
-      const error = new Error('You cannot connect with your own listing.');
-      error.statusCode = 400;
-      throw error;
+      throw connectionError('You cannot connect with your own listing.', 400, 'OWN_PROPERTY_ENQUIRY');
     }
 
     const existing = db.prepare('SELECT * FROM connections WHERE renter_id = ? AND landlord_id = ? AND property_id = ?').get(renterId, prop.landlord_id, propertyId);
-    if (existing) {
-      return existing;
-    }
-
-    const connId = uuidv4();
     const now = new Date().toISOString();
+    const connectionId = existing?.id || uuidv4();
+    const wasCreated = !existing;
 
-    const tx = db.transaction(() => {
-      db.prepare(`
-        INSERT INTO connections (id, renter_id, landlord_id, property_id, status, created_at, updated_at)
-        VALUES (?, ?, ?, ?, 'ACCEPTED', ?, ?)
-      `).run(connId, renterId, prop.landlord_id, propertyId, now, now);
+    const conversationId = db.transaction(() => {
+      if (!existing) {
+        db.prepare(`
+          INSERT INTO connections (id, renter_id, landlord_id, property_id, status, created_at, updated_at)
+          VALUES (?, ?, ?, ?, 'ACCEPTED', ?, ?)
+        `).run(connectionId, renterId, prop.landlord_id, propertyId, now, now);
+      }
 
-      // Create or ensure conversation exists
-      const existingConv = db.prepare('SELECT id FROM conversations WHERE renter_id = ? AND landlord_id = ? AND property_id = ?').get(renterId, prop.landlord_id, propertyId);
-      if (!existingConv) {
+      let conversation = db.prepare(`
+        SELECT id FROM conversations WHERE renter_id = ? AND landlord_id = ? AND property_id = ?
+      `).get(renterId, prop.landlord_id, propertyId);
+      if (!conversation) {
+        conversation = { id: uuidv4() };
         db.prepare(`
           INSERT INTO conversations (id, property_id, renter_id, landlord_id, created_at, updated_at)
           VALUES (?, ?, ?, ?, ?, ?)
-        `).run(uuidv4(), propertyId, renterId, prop.landlord_id, now, now);
+        `).run(conversation.id, propertyId, renterId, prop.landlord_id, now, now);
       }
 
-      db.prepare(`
-        INSERT INTO notifications (id, user_id, title, message, category, link_url, is_read, created_at)
-        VALUES (?, ?, 'New Tenant Enquiry & Connection', ?, 'MESSAGE', '/landlord/messages', 0, ?)
-      `).run(
-        uuidv4(),
-        prop.landlord_id,
-        `A renter initiated enquiry for "${prop.title}". You can now chat directly.`,
-        now
-      );
-    });
+      if (wasCreated) {
+        db.prepare(`
+          INSERT INTO notifications (id, user_id, title, message, category, link_url, is_read, created_at)
+          VALUES (?, ?, 'New Tenant Enquiry', ?, 'MESSAGE', '/messages', 0, ?)
+        `).run(
+          uuidv4(),
+          prop.landlord_id,
+          `A renter started an enquiry for "${prop.title}".`,
+          now
+        );
+      }
 
-    tx();
+      return conversation.id;
+    })();
 
-    return { id: connId, status: 'ACCEPTED', propertyId, renterId, landlordId: prop.landlord_id };
+    return {
+      id: connectionId,
+      status: existing?.status || 'ACCEPTED',
+      propertyId,
+      renterId,
+      landlordId: prop.landlord_id,
+      conversationId,
+    };
   }
 
   static getUserConnections(userId, role) {
@@ -78,9 +96,7 @@ export class ConnectionService {
   static scheduleVisit(renterId, { propertyId, proposedDate, proposedTimeSlot, notes }) {
     const prop = db.prepare('SELECT landlord_id FROM properties WHERE id = ?').get(propertyId);
     if (!prop) {
-      const error = new Error('Property not found.');
-      error.statusCode = 404;
-      throw error;
+      throw connectionError('Property not found.', 404, 'PROPERTY_NOT_FOUND');
     }
 
     const visitId = uuidv4();

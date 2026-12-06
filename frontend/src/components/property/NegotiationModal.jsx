@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
 import { X, Scale, CheckCircle2, AlertCircle } from 'lucide-react';
 import { formatINR } from '../../constants/theme';
+import { buildLocalizedPropertyHeadline } from '../../i18n/propertyTranslator';
 
 export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const [proposedRent, setProposedRent] = useState(property?.monthlyRentRupees || 20000);
   const [proposedDeposit, setProposedDeposit] = useState(property?.securityDepositRupees || 40000);
   const [proposedMoveIn, setProposedMoveIn] = useState(new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0]);
@@ -43,119 +47,113 @@ export function NegotiationModal({ property, isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-heritage-xl max-w-lg w-full p-6 shadow-modal border border-brass/40 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forest-deep/60 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white rounded-heritage-xl max-w-lg w-full p-6 shadow-modal border border-sand relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-charcoal-muted hover:text-charcoal p-2 rounded-heritage min-h-[44px] min-w-[44px] flex items-center justify-center"
+          className="absolute top-4 right-4 text-muted hover:text-walnut p-2 rounded-heritage min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 rounded-heritage bg-burgundy/10 text-burgundy">
-            <Scale className="w-5 h-5 text-brass-text" />
+          <div className="p-2.5 rounded-heritage bg-forest/10 text-forest">
+            <Scale className="w-5 h-5 text-forest" />
           </div>
           <div>
-            <h2 className="font-serif font-bold text-lg text-walnut">Propose Rental Terms</h2>
-            <p className="text-xs text-charcoal-muted">Recorded Negotiation Hub</p>
+            <h2 className="font-serif font-bold text-lg text-walnut">{t('modals.negotiationTitle')}</h2>
+            <p className="text-xs text-muted truncate max-w-[320px]">{buildLocalizedPropertyHeadline(property, lang)}</p>
           </div>
         </div>
 
+        {error && (
+          <div className="p-3 mb-4 rounded-heritage bg-terracotta/10 text-terracotta text-xs flex items-center gap-2 border border-terracotta/25">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
         {success ? (
-          <div className="py-8 text-center space-y-3">
-            <CheckCircle2 className="w-12 h-12 text-olive mx-auto" />
-            <h3 className="font-serif font-bold text-lg text-walnut">Offer Submitted!</h3>
-            <p className="text-sm text-charcoal-muted">
-              Your proposal of {formatINR(Number(proposedRent))}/mo was forwarded to the landlord.
-            </p>
+          <div className="py-8 text-center space-y-2">
+            <CheckCircle2 className="w-12 h-12 text-forest mx-auto" />
+            <h3 className="font-serif font-bold text-base text-walnut">{t('modals.submitOffer')} ✓</h3>
+            <p className="text-xs text-muted">{t('modals.offerMessage')}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="p-3 bg-ivory rounded-heritage text-xs text-charcoal-muted border border-softstone">
-              Listed Rent: <strong className="text-burgundy font-bold tabular-nums">{formatINR(property.monthlyRentRupees)} / mo</strong>
-              <span className="mx-2">•</span>
-              Listed Deposit: <strong className="text-charcoal font-bold tabular-nums">{formatINR(property.securityDepositRupees)}</strong>
+            <div className="p-3.5 rounded-heritage bg-ivory border border-sand text-xs flex justify-between items-center">
+              <span className="text-muted">{t('property.monthlyRent')}:</span>
+              <span className="font-sans font-bold text-sm text-forest tabular-nums">
+                {formatINR(property.monthlyRentRupees)} {t('property.perMonth')}
+              </span>
             </div>
 
-            {error && (
-              <div className="p-3 bg-semantic-danger-bg text-semantic-danger border border-semantic-danger-border rounded-heritage text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-walnut mb-1">{t('modals.proposedRent')}</label>
+                <input
+                  type="number"
+                  required
+                  min="1000"
+                  step="500"
+                  value={proposedRent}
+                  onChange={(e) => setProposedRent(e.target.value)}
+                  className="input-heritage text-sm"
+                />
               </div>
-            )}
 
-            <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Your Proposed Monthly Rent (₹) *
-              </label>
-              <input
-                type="number"
-                min="1000"
-                step="500"
-                required
-                value={proposedRent}
-                onChange={(e) => setProposedRent(e.target.value)}
-                className="input-heritage text-sm font-bold text-burgundy tabular-nums"
-              />
+              <div>
+                <label className="block text-xs font-semibold text-walnut mb-1">{t('modals.proposedDeposit')}</label>
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  step="1000"
+                  value={proposedDeposit}
+                  onChange={(e) => setProposedDeposit(e.target.value)}
+                  className="input-heritage text-sm"
+                />
+              </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Proposed Security Deposit (₹) *
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="1000"
-                required
-                value={proposedDeposit}
-                onChange={(e) => setProposedDeposit(e.target.value)}
-                className="input-heritage text-sm tabular-nums"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Preferred Move-In Date *
-              </label>
+              <label className="block text-xs font-semibold text-walnut mb-1">{t('modals.moveInDate')}</label>
               <input
                 type="date"
                 required
                 value={proposedMoveIn}
+                min={new Date().toISOString().split('T')[0]}
                 onChange={(e) => setProposedMoveIn(e.target.value)}
                 className="input-heritage text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Note / Custom Request to Landlord
-              </label>
+              <label className="block text-xs font-semibold text-walnut mb-1">{t('modals.offerMessage')}</label>
               <textarea
-                rows="2"
-                placeholder="e.g. Planning a 2-year lease with small family. Open to minor adjustments."
+                rows={3}
+                placeholder={t('modals.offerMessage')}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="input-heritage text-xs"
+                className="input-heritage text-sm py-2"
               />
             </div>
 
-            <div className="pt-2 flex gap-3">
+            <div className="flex gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="btn-secondary flex-1 text-xs"
+                className="btn-secondary flex-1 text-xs cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary flex-1 text-xs"
+                className="btn-primary flex-1 text-xs cursor-pointer"
               >
-                {loading ? 'Submitting...' : 'Submit Proposal'}
+                {loading ? t('common.loading') : t('modals.submitOffer')}
               </button>
             </div>
           </form>

@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { api } from '../../services/api';
 import { X, Calendar, CheckCircle2, AlertCircle } from 'lucide-react';
+import { buildLocalizedPropertyHeadline } from '../../i18n/propertyTranslator';
 
 export function ScheduleVisitModal({ property, isOpen, onClose, onSuccess }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const [proposedDate, setProposedDate] = useState(new Date(Date.now() + 2 * 86400000).toISOString().split('T')[0]);
   const [proposedTimeSlot, setProposedTimeSlot] = useState('Morning (10:00 AM - 12:00 PM)');
   const [notes, setNotes] = useState('');
@@ -40,99 +44,92 @@ export function ScheduleVisitModal({ property, isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="bg-white rounded-heritage-xl max-w-md w-full p-6 shadow-modal border border-brass/40 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forest-deep/60 backdrop-blur-sm animate-fade-in">
+      <div className="bg-white rounded-heritage-xl max-w-md w-full p-6 shadow-modal border border-sand relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-charcoal-muted hover:text-charcoal p-2 rounded-heritage min-h-[44px] min-w-[44px] flex items-center justify-center"
+          className="absolute top-4 right-4 text-muted hover:text-walnut p-2 rounded-heritage min-h-[44px] min-w-[44px] flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Close"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2.5 mb-4">
-          <div className="p-2.5 rounded-heritage bg-burgundy/10 text-burgundy">
-            <Calendar className="w-5 h-5 text-brass-text" />
+          <div className="p-2.5 rounded-heritage bg-forest/10 text-forest">
+            <Calendar className="w-5 h-5 text-forest" />
           </div>
           <div>
-            <h2 className="font-serif font-bold text-lg text-walnut">Schedule Property Visit</h2>
-            <p className="text-xs text-charcoal-muted truncate max-w-[280px]">{property.title}</p>
+            <h2 className="font-serif font-bold text-lg text-walnut">{t('modals.visitTitle')}</h2>
+            <p className="text-xs text-muted truncate max-w-[280px]">{buildLocalizedPropertyHeadline(property, lang)}</p>
           </div>
         </div>
 
+        {error && (
+          <div className="p-3 mb-4 rounded-heritage bg-terracotta/10 text-terracotta text-xs flex items-center gap-2 border border-terracotta/25">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
         {success ? (
-          <div className="py-8 text-center space-y-3">
-            <CheckCircle2 className="w-12 h-12 text-olive mx-auto" />
-            <h3 className="font-serif font-bold text-lg text-walnut">Visit Confirmed!</h3>
-            <p className="text-xs text-charcoal-muted">
-              Scheduled for {proposedDate} ({proposedTimeSlot}). Walkthrough notification sent to landlord.
-            </p>
+          <div className="py-8 text-center space-y-2">
+            <CheckCircle2 className="w-12 h-12 text-forest mx-auto" />
+            <h3 className="font-serif font-bold text-base text-walnut">{t('modals.confirmVisit')} ✓</h3>
+            <p className="text-xs text-muted">{t('property.avgResponse')}</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="p-3 bg-semantic-danger-bg text-semantic-danger border border-semantic-danger-border rounded-heritage text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{error}</span>
-              </div>
-            )}
-
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Preferred Visit Date *
-              </label>
+              <label className="block text-xs font-semibold text-walnut mb-1">{t('modals.visitDate')}</label>
               <input
                 type="date"
                 required
-                min={new Date().toISOString().split('T')[0]}
                 value={proposedDate}
+                min={new Date().toISOString().split('T')[0]}
                 onChange={(e) => setProposedDate(e.target.value)}
                 className="input-heritage text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Preferred Time Slot *
-              </label>
+              <label className="block text-xs font-semibold text-walnut mb-1">{t('modals.visitTime')}</label>
               <select
                 value={proposedTimeSlot}
                 onChange={(e) => setProposedTimeSlot(e.target.value)}
-                className="input-heritage text-sm"
+                className="input-heritage text-sm cursor-pointer"
               >
-                <option value="Morning (10:00 AM - 12:00 PM)">Morning (10:00 AM - 12:00 PM)</option>
-                <option value="Afternoon (02:00 PM - 04:00 PM)">Afternoon (02:00 PM - 04:00 PM)</option>
-                <option value="Evening (05:00 PM - 07:00 PM)">Evening (05:00 PM - 07:00 PM)</option>
+                <option value="Morning (10:00 AM - 12:00 PM)">10:00 AM - 12:00 PM</option>
+                <option value="Afternoon (1:00 PM - 3:00 PM)">1:00 PM - 3:00 PM</option>
+                <option value="Evening (4:00 PM - 6:00 PM)">4:00 PM - 6:00 PM</option>
+                <option value="Flexible / Contact to Coordinate">Flexible / Coordinate</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-charcoal mb-1">
-                Notes for Landlord (Optional)
-              </label>
+              <label className="block text-xs font-semibold text-walnut mb-1">{t('modals.visitNotes')}</label>
               <textarea
-                rows="2"
-                placeholder="e.g. Coming with family; interested in verifying water backup."
+                rows={3}
+                placeholder={t('modals.visitNotes')}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="input-heritage text-xs"
+                className="input-heritage text-sm py-2"
               />
             </div>
 
-            <div className="pt-2 flex gap-3">
+            <div className="flex gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="btn-secondary flex-1 text-xs"
+                className="btn-secondary flex-1 text-xs cursor-pointer"
               >
-                Cancel
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={loading}
-                className="btn-primary flex-1 text-xs"
+                className="btn-primary flex-1 text-xs cursor-pointer"
               >
-                {loading ? 'Confirming...' : 'Confirm Walkthrough'}
+                {loading ? t('common.loading') : t('modals.confirmVisit')}
               </button>
             </div>
           </form>

@@ -1,181 +1,88 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Griha Saathi | Development Portal</title>
-    <link rel="icon" type="image/svg+xml" href="./frontend/public/logo.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
-    <style>
-      body {
-        margin: 0;
-        padding: 0;
-        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        background-color: #F8F6F0;
-        color: #252A27;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .card {
-        background: #ffffff;
-        border: 1px solid #D8DDD5;
-        border-radius: 20px;
-        max-width: 680px;
-        width: 90%;
-        padding: 40px;
-        box-shadow: 0 16px 40px rgba(23, 61, 50, 0.1);
-        text-align: center;
-      }
-      .logo {
-        width: 64px;
-        height: 64px;
-        border-radius: 16px;
-        background: #173D32;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 20px auto;
-        box-shadow: 0 4px 12px rgba(23, 61, 50, 0.2);
-      }
-      h1 {
-        font-family: 'Cinzel', serif;
-        font-size: 26px;
-        font-weight: 700;
-        color: #173D32;
-        margin: 0 0 6px 0;
-      }
-      .subtitle {
-        font-size: 13px;
-        color: #626C66;
-        margin: 0 0 24px 0;
-      }
-      .notice-box {
-        background: #FFF8ED;
-        border: 1px solid #E6D0A6;
-        border-radius: 12px;
-        padding: 18px;
-        text-align: left;
-        margin-bottom: 24px;
-      }
-      .notice-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #945800;
-        margin: 0 0 6px 0;
-      }
-      .notice-text {
-        font-size: 13px;
-        line-height: 1.6;
-        color: #252A27;
-        margin: 0;
-      }
-      .steps-box {
-        background: #F8F6F0;
-        border-radius: 12px;
-        padding: 20px;
-        text-align: left;
-        margin-bottom: 28px;
-      }
-      .steps-title {
-        font-size: 13px;
-        font-weight: 700;
-        color: #173D32;
-        margin: 0 0 10px 0;
-      }
-      ol {
-        margin: 0;
-        padding-left: 20px;
-        font-size: 13px;
-        line-height: 1.8;
-        color: #3C433F;
-      }
-      code {
-        background: #EAECE8;
-        padding: 2px 8px;
-        border-radius: 6px;
-        font-weight: 700;
-        color: #173D32;
-        font-family: monospace;
-      }
-      .btn {
-        display: inline-block;
-        background: #173D32;
-        color: #FFFFFF;
-        font-size: 15px;
-        font-weight: 600;
-        padding: 14px 36px;
-        border-radius: 10px;
-        text-decoration: none;
-        box-shadow: 0 4px 14px rgba(23, 61, 50, 0.2);
-        transition: all 0.2s;
-      }
-      .btn:hover {
-        background: #1F4F41;
-        transform: translateY(-1px);
-      }
-      .badge {
-        display: inline-block;
-        margin-top: 20px;
-        font-size: 11px;
-        font-weight: 600;
-        color: #626C66;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="card">
-      <div class="logo">
-        <svg style="width: 36px; height: 36px;" viewBox="0 0 24 24" fill="none" stroke="#C6A66B" stroke-width="2">
-          <path d="M3 21h18" />
-          <path d="M5 21V11a7 7 0 0 1 14 0v10" />
-          <path d="M9 21V13a3 3 0 0 1 6 0v8" />
-          <circle cx="12" cy="7" r="1.5" fill="#C6A66B" stroke="none" />
-        </svg>
-      </div>
-      <h1>GRIHA SAATHI (गृह साथी)</h1>
-      <p class="subtitle">Indian Rental Property Discovery & Trust Ecosystem</p>
 
-      <div class="notice-box">
-        <div class="notice-title">⚠️ Vite Server Required (Not Live Server)</div>
-        <p class="notice-text">
-          You are viewing this project via <strong>VS Code Live Server (Port 5500)</strong>. Griha Saathi is a modern full-stack React 18 + Tailwind CSS application using JSX and ES modules. It cannot be parsed by Live Server directly.
-        </p>
-      </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="refresh" content="0; url=http://localhost:5173" />
+  <script>
+    window.location.replace('http://localhost:5173');
+  </script>
+  <title>Griha Saathi (गृह साथी) — Launching...</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+      background-color: #F6F2E9;
+      color: #071A14;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-      <div class="steps-box">
-        <div class="steps-title">To run the website properly:</div>
-        <ol>
-          <li>Open a terminal in your workspace root: <code>c:\Users\veilo\Griha-Saathi(1)</code></li>
-          <li>Run command: <code>npm run dev</code></li>
-          <li>Open your browser at: <a href="http://localhost:5173" style="color: #245C49; font-weight: 700;">http://localhost:5173</a></li>
-        </ol>
-      </div>
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E8E2D5;
+      border-radius: 16px;
+      padding: 36px 32px;
+      text-align: center;
+      max-width: 480px;
+      box-shadow: 0 8px 30px rgba(7, 26, 20, 0.08);
+    }
 
-      <a href="http://localhost:5173" class="btn" id="launchBtn">
-        Open Griha Saathi on Vite (http://localhost:5173)
-      </a>
+    .emblem {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background-color: #10271E;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
 
-      <div class="badge">
-        Launch States: Delhi (NCT) • Haryana • Punjab • Himachal Pradesh • Jammu & Kashmir
-      </div>
+    h2 {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: 24px;
+      color: #10271E;
+      margin: 0 0 8px 0;
+    }
+
+    p {
+      font-size: 14px;
+      color: #52675C;
+      line-height: 1.6;
+      margin: 0 0 20px 0;
+    }
+
+    a.btn {
+      display: inline-block;
+      background-color: #103D32;
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 2px 10px rgba(16, 61, 50, 0.2);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="emblem">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B18A52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 21h18"/>
+        <path d="M5 21V7l7-4 7 4v14"/>
+        <path d="M9 21v-6a3 3 0 0 1 6 0v6"/>
+      </svg>
     </div>
+    <h2>Launching Griha Saathi...</h2>
+    <p>Connecting to the Vite development server on port 5173.</p>
+    <a href="http://localhost:5173" class="btn">Open Griha Saathi (http://localhost:5173) →</a>
+  </div>
+</body>
 
-    <script>
-      // Auto-check if Vite is already running on localhost:5173
-      fetch('http://localhost:5173', { mode: 'no-cors' })
-        .then(() => {
-          const btn = document.getElementById('launchBtn');
-          if (btn) {
-            btn.innerHTML = '⚡ Vite is Running! Click Here to Launch (http://localhost:5173)';
-            btn.style.background = '#245C49';
-          }
-        })
-        .catch(() => {});
-    </script>
-  </body>
 </html>
-

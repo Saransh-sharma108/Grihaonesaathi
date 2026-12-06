@@ -1,6 +1,14 @@
 import { v4 as uuidv4 } from 'uuid';
 import db from '../db/database.js';
 
+function messageError(message, statusCode, code) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  error.code = code;
+  error.isOperational = true;
+  return error;
+}
+
 export class MessageService {
   static getConversations(userId) {
     const rows = db.prepare(`
@@ -93,41 +101,54 @@ export class MessageService {
   }
 
   static sendMessage(conversationId, senderId, content) {
+    if (typeof content !== 'string' || !content.trim()) {
+      throw messageError('Message content cannot be empty.', 400, 'EMPTY_MESSAGE');
+    }
+    if (content.trim().length > 2000) {
+      throw messageError('Messages cannot exceed 2,000 characters.', 400, 'MESSAGE_TOO_LONG');
+    }
+
     const conv = db.prepare('SELECT renter_id, landlord_id FROM conversations WHERE id = ?').get(conversationId);
     if (!conv) {
-      const error = new Error('Conversation not found.');
-      error.statusCode = 404;
-      throw error;
+      throw messageError('Conversation not found.', 404, 'CONVERSATION_NOT_FOUND');
     }
 
     if (conv.renter_id !== senderId && conv.landlord_id !== senderId) {
-      const error = new Error('Unauthorized.');
-      error.statusCode = 403;
-      throw error;
+      throw messageError('You are not authorized to send messages in this conversation.', 403, 'FORBIDDEN');
     }
 
     const msgId = uuidv4();
     const now = new Date().toISOString();
+    const cleanContent = content.trim();
+    const recipientId = conv.renter_id === senderId ? conv.landlord_id : conv.renter_id;
+    const sender = db.prepare('SELECT full_name FROM users WHERE id = ?').get(senderId);
 
     const tx = db.transaction(() => {
       db.prepare(`
         INSERT INTO messages (id, conversation_id, sender_id, content, is_read, created_at)
         VALUES (?, ?, ?, ?, 0, ?)
-      `).run(msgId, conversationId, senderId, content.trim(), now);
+      `).run(msgId, conversationId, senderId, cleanContent, now);
 
       db.prepare('UPDATE conversations SET updated_at = ? WHERE id = ?').run(now, conversationId);
+      db.prepare(`
+        INSERT INTO notifications (id, user_id, title, message, category, link_url, is_read, created_at)
+        VALUES (?, ?, 'New message', ?, 'MESSAGE', '/messages', 0, ?)
+      `).run(
+        uuidv4(),
+        recipientId,
+        `${sender?.full_name || 'A user'} sent you a message.`,
+        now
+      );
     });
 
     tx();
-
-    const sender = db.prepare('SELECT full_name FROM users WHERE id = ?').get(senderId);
 
     return {
       id: msgId,
       conversationId,
       senderId,
       senderName: sender ? sender.full_name : '',
-      content: content.trim(),
+      content: cleanContent,
       isRead: false,
       createdAt: now,
     };

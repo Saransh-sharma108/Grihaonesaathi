@@ -3,17 +3,50 @@
 @tailwind utilities;
 
 :root {
-  --color-brand: #633747;
-  --color-brand-hover: #4D2A37;
-  --color-secondary: #465747;
-  --color-detail: #B39562;
-  --color-detail-text: #7A6237;
-  --color-bg: #F5F0E7;
-  --color-surface: #FFFFFF;
-  --color-surface-alt: #E7E0D5;
-  --color-text: #292B29;
-  --color-text-strong: #49372E;
-  --color-text-muted: #636662;
+  /* REFERENCE PALETTE System Variables */
+  --color-brand: #10271E;             /* Dark forest green (Primary Brand) */
+  --color-brand-deep: #071A14;        /* Deep forest green (Structural Grounding) */
+  --color-brand-secondary: #142F23;   /* Secondary green */
+  --color-brand-elevated: #193B2C;    /* Elevated green */
+  --color-emerald: #19A77C;           /* Emerald green */
+  --color-mint: #42D6A5;              /* Mint green */
+  --color-mint-light: #A5F0D0;        /* Light mint */
+  --color-gold: #C5A46D;              /* Antique gold */
+  --color-gold-text: #785D2D;         /* Darkened Antique gold for WCAG AA text */
+  --color-border-emerald: #20543F;    /* Emerald border */
+  --color-text-white: #F4F7F3;        /* White text on dark surfaces */
+  --color-text-sage: #B2C8BB;         /* Muted sage text on dark surfaces */
+
+  --color-brass: #C5A46D;             /* Antique gold alias */
+  --color-brass-text: #785D2D;        /* Darkened Antique gold alias */
+  --color-terracotta: #19A77C;        /* Emerald accent alias */
+  --color-walnut: #10271E;            /* Dark forest green headings */
+  --color-bg: #F6F2E9;                /* PRESERVED Warm Ivory Canvas */
+  --color-surface: #FFFFFF;           /* Pure White */
+  --color-surface-alt: #E8E2D5;       /* Soft Sand */
+  --color-text: #071A14;              /* Deep forest green body text (15.5:1 AAA) */
+  --color-text-muted: #52675C;        /* Muted sage/forest text on light canvas */
+  --color-border: #E8E2D5;            /* Soft Sand Framing Hairline */
+
+  /* Backward Compatibility Aliases */
+  --color-brand-hover: #071A14;
+  --color-brand-rich: #142F23;
+  --color-gold-rich: #C5A46D;
+  --color-secondary: #142F23;
+  --color-detail: #C5A46D;
+  --color-detail-text: #785D2D;
+  --color-ivory: #F6F2E9;
+  --color-sandstone: #E8E2D5;
+  --color-champagne: #C5A46D;
+  --color-taupe: #52675C;
+  --color-taupe-text: #071A14;
+  --color-text-strong: #10271E;
+
+  /* TYPOGRAPHY SYSTEM: MANROPE (Primary) & DM SERIF DISPLAY (Display) */
+  --font-primary: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-devanagari: 'Noto Sans Devanagari', 'Manrope', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
 }
 
 @layer base {
@@ -25,14 +58,28 @@
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
+    font-family: var(--font-primary);
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
     overflow-x: hidden;
   }
 
+  /* Controlled Display & Primary Typography Hierarchy */
+  .font-serif,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.012em;
+  }
+
+  .font-sans {
+    font-family: var(--font-primary);
+  }
+
   /* Accessible focus rings */
   :focus-visible {
-    outline: 2px solid var(--color-brand);
+    outline: 2px solid var(--color-emerald);
     outline-offset: 2px;
   }
 
@@ -52,75 +99,173 @@
 }
 
 @layer components {
-  /* Jali lattice subtle geometric background (5% opacity) */
-  .bg-jali {
-    background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0L40 20L20 40L0 20Z' fill='none' stroke='%23633747' stroke-width='1' stroke-opacity='0.05'/%3E%3Ccircle cx='20' cy='20' r='5' fill='none' stroke='%23B39562' stroke-width='0.75' stroke-opacity='0.07'/%3E%3Cpath d='M0 0L40 40M40 0L0 40' stroke='%23633747' stroke-width='0.5' stroke-opacity='0.04'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-  }
-
-  /* Subtle arch frame mask */
-  .mask-arch {
-    border-radius: 9999px 9999px 0 0;
-  }
-
-  /* Decorative Antique Brass Divider Rule */
+  /* Clean Minimal 1px Framing Rule */
   .brass-rule {
     position: relative;
     height: 1px;
-    background: linear-gradient(90deg, transparent 0%, #B39562 25%, #B39562 75%, transparent 100%);
-    opacity: 0.6;
+    background: #E8E2D5;
+    opacity: 0.9;
   }
 
-  .brass-rule::after {
-    content: '◆';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 8px;
-    color: #B39562;
-    background: var(--color-bg);
-    padding: 0 8px;
-  }
-
-  /* Buttons */
+  /* Standardized Reference Palette Button System */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium text-white bg-burgundy hover:bg-burgundy-dark active:bg-burgundy-dark transition-all duration-200 shadow-sm focus-visible:ring-2 focus-visible:ring-burgundy focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px];
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium bg-forest transition-all duration-200 shadow-sm min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed;
+    color: #F4F7F3;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: #071A14;
+    box-shadow: 0 4px 20px -2px rgba(7, 26, 20, 0.20);
+  }
+  .btn-primary:active:not(:disabled) {
+    background-color: #040D0A;
+  }
+  .btn-primary:focus-visible {
+    outline: 2px solid #19A77C;
+    outline-offset: 2px;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium text-walnut bg-white border border-softstone-border hover:bg-ivory active:bg-softstone transition-all duration-200 shadow-subtle min-h-[44px];
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium bg-white border border-sand transition-all duration-200 shadow-subtle min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed;
+    color: #10271E;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #F6F2E9;
+    border-color: #20543F;
+    color: #071A14;
+  }
+  .btn-secondary:active:not(:disabled) {
+    background-color: #E8E2D5;
+  }
+  .btn-secondary:focus-visible {
+    outline: 2px solid #19A77C;
+    outline-offset: 2px;
   }
 
-  .btn-brass {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-semibold text-walnut bg-brass/20 border border-brass/40 hover:bg-brass/30 transition-all duration-200 shadow-subtle min-h-[44px];
+  .btn-brass,
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-bold bg-brass transition-all duration-200 shadow-sm min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed;
+    color: #071A14;
+  }
+  .btn-brass:hover:not(:disabled),
+  .btn-gold:hover:not(:disabled) {
+    background-color: #A0804C;
+    color: #F4F7F3;
+    box-shadow: 0 4px 14px rgba(197, 164, 109, 0.35);
+  }
+  .btn-brass:active:not(:disabled),
+  .btn-gold:active:not(:disabled) {
+    background-color: #785D2D;
+  }
+  .btn-brass:focus-visible,
+  .btn-gold:focus-visible {
+    outline: 2px solid #C5A46D;
+    outline-offset: 2px;
+  }
+
+  .btn-terracotta,
+  .btn-emerald {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium bg-emerald transition-all duration-200 shadow-sm min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed;
+    color: #FFFFFF;
+  }
+  .btn-terracotta:hover:not(:disabled),
+  .btn-emerald:hover:not(:disabled) {
+    background-color: #142F23;
+    box-shadow: 0 4px 14px rgba(25, 167, 124, 0.30);
+  }
+  .btn-terracotta:active:not(:disabled),
+  .btn-emerald:active:not(:disabled) {
+    background-color: #071A14;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-heritage font-medium text-graphite bg-transparent transition-all duration-200 min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background-color: rgba(232, 226, 213, 0.6);
+    color: #10271E;
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium text-white bg-semantic-danger hover:opacity-90 active:opacity-95 transition-all duration-200 min-h-[44px];
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-heritage font-medium text-white bg-semantic-danger transition-all duration-200 min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-danger:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+  .btn-danger:active:not(:disabled) {
+    opacity: 0.95;
   }
 
-  /* Heritage Badges */
+  /* Standardized Button Sizing Utilities */
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs min-h-[38px];
+  }
+
+  .btn-md {
+    @apply px-5 py-2.5 text-sm min-h-[44px];
+  }
+
+  .btn-lg {
+    @apply px-6 py-3.5 text-base min-h-[48px];
+  }
+
+  /* Reference Palette Badges (WCAG AA Compliant) */
   .badge-verified {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-olive/10 text-olive border border-olive/30;
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+    background-color: rgba(25, 167, 124, 0.12);
+    color: #10271E;
+    border: 1px solid #20543F;
   }
 
-  .badge-brass {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brass/15 text-brass-text border border-brass/40;
+  .badge-brass,
+  .badge-gold {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+    background-color: rgba(197, 164, 109, 0.15);
+    color: #785D2D;
+    border: 1px solid rgba(197, 164, 109, 0.40);
   }
 
+  .badge-terracotta {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+    background-color: rgba(25, 167, 124, 0.12);
+    color: #10271E;
+    border: 1px solid #20543F;
+  }
+
+  .badge-forest,
+  .badge-emerald,
   .badge-burgundy {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-burgundy/10 text-burgundy border border-burgundy/20;
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+    background-color: rgba(16, 39, 30, 0.10);
+    color: #10271E;
+    border: 1px solid #20543F;
   }
 
-  /* Cards */
+  .badge-mint {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold;
+    background-color: rgba(66, 214, 165, 0.15);
+    color: #071A14;
+    border: 1px solid #20543F;
+  }
+
+  /* Clean Architectural Containers & Cards */
   .card-heritage {
-    @apply bg-white rounded-heritage-lg border border-softstone-border/80 shadow-card transition-shadow duration-200 hover:shadow-elevated;
+    @apply bg-white rounded-heritage-lg border border-sand shadow-subtle transition-all duration-200;
+  }
+  .card-heritage:hover {
+    box-shadow: 0 4px 20px -2px rgba(7, 26, 20, 0.08);
+    border-color: #20543F;
   }
 
   /* Inputs */
   .input-heritage {
-    @apply w-full px-4 py-2.5 rounded-heritage bg-white border border-softstone-border text-charcoal placeholder-charcoal-muted/60 focus:border-burgundy focus:ring-1 focus:ring-burgundy outline-none transition-all duration-150 min-h-[44px];
+    @apply w-full px-4 py-2.5 rounded-heritage bg-white border border-sand text-graphite outline-none transition-all duration-150 min-h-[44px];
+  }
+  .input-heritage::placeholder {
+    color: rgba(82, 103, 92, 0.75);
+  }
+  .input-heritage:focus {
+    border-color: #10271E;
+    box-shadow: 0 0 0 1px #20543F;
   }
 }
 
@@ -130,12 +275,44 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5F0E7;
+  background: #F6F2E9;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D8DDD5;
+  background: #E8E2D5;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #B39562;
+  background: #20543F;
+}
+
+/* Leaflet Cartography & Popup Overrides */
+.leaflet-container {
+  font-family: var(--font-primary) !important;
+  background-color: #F6F2E9 !important;
+}
+.leaflet-popup-content-wrapper {
+  background: #FFFFFF !important;
+  border-radius: 12px !important;
+  border: 1px solid #E8E2D5 !important;
+  box-shadow: 0 10px 25px -4px rgba(7, 26, 20, 0.18) !important;
+  padding: 6px !important;
+}
+.leaflet-popup-tip {
+  background: #FFFFFF !important;
+  box-shadow: none !important;
+}
+.leaflet-popup-content {
+  margin: 6px !important;
+  line-height: 1.4 !important;
+}
+.leaflet-control-zoom a {
+  background-color: #FFFFFF !important;
+  color: #10271E !important;
+  border-color: #E8E2D5 !important;
+  box-shadow: 0 2px 8px rgba(7, 26, 20, 0.08) !important;
+  transition: all 0.15s ease !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: #F6F2E9 !important;
+  color: #071A14 !important;
 }

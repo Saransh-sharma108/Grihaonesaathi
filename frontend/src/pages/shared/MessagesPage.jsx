@@ -1,83 +1,92 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { api } from '../../services/api';
+import { useLocation, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../contexts/AuthContext';
-import { MessageSquare, Send, ShieldAlert, CheckCheck, Clock, Building, ArrowLeft, Lock } from 'lucide-react';
-import { io } from 'socket.io-client';
-import { Link } from 'react-router-dom';
+import { api } from '../../services/api';
+import { MessagingBackground } from '../../components/architectural';
+import { getLocaleTag } from '../../i18n/propertyTranslator';
+import {
+  MessageSquare,
+  Send,
+  Building,
+  User,
+  ShieldCheck,
+  Scale,
+  ShieldAlert,
+  Clock,
+  CheckCheck,
+  Check,
+  ArrowLeft
+} from 'lucide-react';
+import { formatINR } from '../../constants/theme';
 
 export function MessagesPage() {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const { user } = useAuth();
+  const location = useLocation();
   const [conversations, setConversations] = useState([]);
-  const [activeConvId, setActiveConvId] = useState(null);
+  const [activeConvId, setActiveConvId] = useState(location.state?.conversationId || null);
   const [messages, setMessages] = useState([]);
   const [newText, setNewText] = useState('');
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
-  const socketRef = useRef(null);
+  const [messageError, setMessageError] = useState(null);
+  const [mobileThreadOpen, setMobileThreadOpen] = useState(!!location.state?.conversationId);
   const messagesEndRef = useRef(null);
 
-  // Initialize Socket.IO connection
+  // Poll intervals & cleanups
   useEffect(() => {
-    const token = localStorage.getItem('gs_access_token');
-    const socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
-      auth: { token },
-      transports: ['websocket', 'polling'],
-    });
+    let active = true;
+    let firstLoad = true;
 
-    socket.on('new_message', (msg) => {
-      if (msg.conversationId === activeConvId) {
-        setMessages((prev) => [...prev, msg]);
-      }
-    });
-
-    socketRef.current = socket;
-
-    return () => {
-      socket.disconnect();
-    };
-  }, [activeConvId]);
-
-  // Load user conversations
-  useEffect(() => {
     async function loadConversations() {
       try {
-        setLoading(true);
-        const res = await api.getConversations();
-        if (res.success && res.data) {
+        const res = await api.getUserConversations();
+        if (active && res.success && res.data) {
           setConversations(res.data);
-          if (res.data.length > 0 && !activeConvId) {
-            setActiveConvId(res.data[0].id);
-          }
+          setActiveConvId((current) => current || res.data[0]?.id || null);
         }
       } catch (err) {
-        console.error('Failed to load conversations:', err);
+        if (active) console.error('Failed to load conversations:', err);
       } finally {
-        setLoading(false);
+        if (active && firstLoad) {
+          setLoading(false);
+          firstLoad = false;
+        }
       }
     }
     loadConversations();
+    const interval = setInterval(loadConversations, 5000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, []);
 
-  // Load messages when active conversation changes
+  // Poll active thread messages
   useEffect(() => {
     if (!activeConvId) return;
+    let isMounted = true;
 
-    if (socketRef.current) {
-      socketRef.current.emit('join_conversation', { conversationId: activeConvId });
-    }
-
-    async function loadMessages() {
+    async function loadThread() {
       try {
-        const res = await api.getMessages(activeConvId);
-        if (res.success && res.data) {
+        const res = await api.getConversationMessages(activeConvId);
+        if (isMounted && res.success && res.data) {
           setMessages(res.data);
         }
       } catch (err) {
-        console.error('Failed to load messages:', err);
+        console.error('Failed to load messages for thread:', err);
       }
     }
-    loadMessages();
+
+    loadThread();
+    const interval = setInterval(loadThread, 5000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, [activeConvId]);
 
   // Scroll to bottom on new messages
@@ -91,22 +100,22 @@ export function MessagesPage() {
 
     setSending(true);
     const contentToSend = newText.trim();
-    setNewText('');
+    setMessageError(null);
 
     try {
-      if (socketRef.current && socketRef.current.connected) {
-        socketRef.current.emit('send_message', {
-          conversationId: activeConvId,
-          content: contentToSend,
-        });
-      } else {
-        const res = await api.sendMessage(activeConvId, contentToSend);
-        if (res.success && res.data) {
-          setMessages((prev) => [...prev, res.data]);
-        }
+      const res = await api.sendMessage(activeConvId, contentToSend);
+      if (res.success && res.data) {
+        setMessages((prev) => [...prev.filter((message) => message.id !== res.data.id), res.data]);
+        setConversations((prev) => prev.map((conversation) => (
+          conversation.id === activeConvId
+            ? { ...conversation, lastMessage: res.data.content, lastMessageTime: res.data.createdAt }
+            : conversation
+        )));
+        setNewText('');
       }
     } catch (err) {
       console.error('Failed to send message:', err);
+      setMessageError(err.message || 'Message could not be sent. Please try again.');
     } finally {
       setSending(false);
     }
@@ -115,45 +124,48 @@ export function MessagesPage() {
   const activeConv = conversations.find((c) => c.id === activeConvId);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+    <div className="relative min-h-screen">
+      <MessagingBackground />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
       {/* Title */}
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="badge-burgundy text-[11px]">Direct Communication</span>
-            <span className="text-xs text-brass-text font-semibold">End-to-End Logged</span>
+            <span className="badge-verified text-[11px]">{t('messages.badgeDirect')}</span>
+            <span className="text-xs text-brass-text font-semibold">{t('messages.badgeLogged')}</span>
           </div>
           <h1 className="font-serif text-2xl font-bold text-walnut">
-            Messages & Communication
+            {t('messages.title')}
           </h1>
         </div>
       </div>
 
       {/* Safety & Fraud Advisory Banner */}
-      <div className="p-3.5 bg-semantic-warning-bg border border-semantic-warning-border rounded-heritage text-xs text-semantic-warning flex items-start sm:items-center gap-3 shadow-subtle">
-        <ShieldAlert className="w-5 h-5 shrink-0 text-semantic-warning mt-0.5 sm:mt-0" />
+      <div className="p-3.5 bg-terracotta/10 border border-terracotta/30 rounded-heritage text-xs text-terracotta flex items-start sm:items-center gap-3 shadow-subtle">
+        <ShieldAlert className="w-5 h-5 shrink-0 text-terracotta mt-0.5 sm:mt-0" />
         <span>
-          <strong>Griha Saathi Safety Advisory:</strong> Never transfer advance rent, token money, or security deposits outside official records without an in-person physical walkthrough and assisted police verification submission.
+          <strong>{t('messages.advisoryPrefix')}</strong> {t('messages.advisoryBody')}
         </span>
       </div>
 
       {/* Two-Pane Messaging Container */}
-      <div className="bg-white rounded-heritage-xl border border-softstone shadow-card h-[680px] grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+      <div className="bg-white rounded-heritage-xl border border-sand shadow-card h-[680px] grid grid-cols-1 md:grid-cols-12 overflow-hidden">
         {/* Left Conversations Sidebar */}
-        <div className={`md:col-span-4 border-r border-softstone flex flex-col h-full bg-ivory/40 ${mobileThreadOpen ? 'hidden md:flex' : 'flex'}`}>
-          <div className="p-4 border-b border-softstone bg-white flex items-center justify-between">
+        <div className={`md:col-span-4 border-r border-sand flex flex-col h-full bg-ivory/40 ${mobileThreadOpen ? 'hidden md:flex' : 'flex'}`}>
+          <div className="p-4 border-b border-sand bg-white flex items-center justify-between">
             <h2 className="font-serif font-bold text-base text-walnut flex items-center gap-2">
-              <MessageSquare className="w-4 h-4 text-burgundy" />
-              <span>Inbox</span>
+              <MessageSquare className="w-4 h-4 text-forest" />
+              <span>{t('messages.inbox')}</span>
             </h2>
-            <span className="text-xs bg-burgundy/10 text-burgundy border border-burgundy/20 px-2.5 py-0.5 rounded-full font-bold">
+            <span className="text-xs bg-forest/10 text-forest border border-forest/20 px-2.5 py-0.5 rounded-full font-bold">
               {conversations.length}
             </span>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-softstone">
+          <div className="flex-1 overflow-y-auto divide-y divide-sand">
             {loading ? (
-              <div className="p-4 text-xs text-charcoal-muted">Loading conversations...</div>
+              <div className="p-4 text-xs text-muted">{t('messages.loading')}</div>
             ) : conversations.length > 0 ? (
               conversations.map((c) => {
                 const isActive = c.id === activeConvId;
@@ -167,26 +179,26 @@ export function MessagesPage() {
                     }}
                     className={`w-full text-left p-4 transition-colors flex flex-col gap-1 min-h-[44px] ${
                       isActive 
-                        ? 'bg-white border-l-4 border-burgundy shadow-subtle' 
+                        ? 'bg-white border-l-4 border-forest shadow-subtle' 
                         : 'hover:bg-ivory'
                     }`}
                   >
                     <div className="flex justify-between items-start">
-                      <span className="font-serif font-bold text-sm text-walnut truncate">{otherPartyName}</span>
+                      <span className="font-sans font-bold text-sm text-walnut truncate">{otherPartyName}</span>
                       {c.unreadCount > 0 && (
-                        <span className="bg-burgundy text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-forest text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                           {c.unreadCount}
                         </span>
                       )}
                     </div>
-                    <p className="text-xs font-semibold text-charcoal truncate">{c.propertyTitle}</p>
-                    <p className="text-[11px] text-charcoal-muted truncate">{c.lastMessage || 'No messages yet'}</p>
+                    <p className="text-xs font-semibold text-graphite truncate">{c.propertyTitle}</p>
+                    <p className="text-[11px] text-muted truncate">{c.lastMessage || t('messages.noMessagesYet')}</p>
                   </button>
                 );
               })
             ) : (
-              <div className="p-8 text-center text-xs text-charcoal-muted">
-                No active conversations yet. Visit a property listing to connect.
+              <div className="p-8 text-center text-xs text-muted">
+                {t('messages.noConversations')}
               </div>
             )}
           </div>
@@ -197,11 +209,11 @@ export function MessagesPage() {
           {activeConv ? (
             <>
               {/* Context Bar Header */}
-              <div className="p-4 border-b border-softstone flex items-center justify-between bg-white">
+              <div className="p-4 border-b border-sand flex items-center justify-between bg-white">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => setMobileThreadOpen(false)}
-                    className="md:hidden p-2 text-charcoal hover:bg-ivory rounded-heritage"
+                    className="md:hidden p-2 text-graphite hover:bg-ivory rounded-heritage"
                   >
                     <ArrowLeft className="w-5 h-5" />
                   </button>
@@ -209,8 +221,8 @@ export function MessagesPage() {
                     <h3 className="font-serif font-bold text-base text-walnut">
                       {user?.activeRole === 'LANDLORD' ? activeConv.renterName : activeConv.landlordName}
                     </h3>
-                    <p className="text-xs text-charcoal-muted flex items-center gap-1.5 mt-0.5">
-                      <Building className="w-3.5 h-3.5 text-olive shrink-0" />
+                    <p className="text-xs text-muted flex items-center gap-1.5 mt-0.5">
+                      <Building className="w-3.5 h-3.5 text-forest shrink-0" />
                       <span className="truncate max-w-[280px] sm:max-w-md">{activeConv.propertyTitle}</span>
                     </p>
                   </div>
@@ -220,7 +232,7 @@ export function MessagesPage() {
                   to={`/properties/${activeConv.propertyId}`}
                   className="btn-secondary text-xs !py-1.5 !px-3 shrink-0"
                 >
-                  View Listing
+                  {t('messages.viewListing')}
                 </Link>
               </div>
 
@@ -233,21 +245,31 @@ export function MessagesPage() {
                       key={m.id}
                       className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
                     >
+                      <span className={`mb-1 text-[10px] font-semibold ${isMine ? 'text-brass-text' : 'text-muted'}`}>
+                        {isMine ? t('messages.you', 'You') : m.senderName}
+                      </span>
                       <div
                         className={`max-w-[80%] sm:max-w-[70%] p-3.5 rounded-heritage text-sm leading-relaxed shadow-subtle ${
                           isMine
-                            ? 'bg-burgundy text-white rounded-br-none'
-                            : 'bg-white text-charcoal border border-softstone rounded-bl-none'
+                            ? 'bg-forest text-white rounded-br-none'
+                            : 'bg-white text-graphite border border-sand rounded-bl-none'
                         }`}
                       >
                         <p>{m.content}</p>
                         <div
                           className={`text-[10px] mt-1.5 flex items-center justify-end gap-1 ${
-                            isMine ? 'text-ivory/80' : 'text-charcoal-muted'
+                            isMine ? 'text-ivory/80' : 'text-muted'
                           }`}
                         >
-                          <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                          {isMine && <CheckCheck className="w-3.5 h-3.5 text-brass" />}
+                          <span>{new Date(m.createdAt).toLocaleTimeString(getLocaleTag(lang), { hour: '2-digit', minute: '2-digit' })}</span>
+                          {isMine && (
+                            <>
+                              <span>{m.isRead ? t('messages.readStatus', 'Read') : t('messages.sentStatus', 'Sent')}</span>
+                              {m.isRead
+                                ? <CheckCheck className="w-3.5 h-3.5 text-brass" aria-label={t('messages.readStatus', 'Read')} />
+                                : <Check className="w-3.5 h-3.5 text-ivory/80" aria-label={t('messages.sentStatus', 'Sent')} />}
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -257,34 +279,44 @@ export function MessagesPage() {
               </div>
 
               {/* Input Form */}
-              <form onSubmit={handleSendMessage} className="p-3.5 border-t border-softstone bg-white flex gap-2">
+              <form onSubmit={handleSendMessage} className="p-3.5 border-t border-sand bg-white flex gap-2">
                 <input
                   type="text"
-                  placeholder="Type your message securely..."
+                  placeholder={t('messages.inputPlaceholder')}
                   value={newText}
-                  onChange={(e) => setNewText(e.target.value)}
+                  maxLength={2000}
+                  onChange={(e) => {
+                    setNewText(e.target.value);
+                    setMessageError(null);
+                  }}
                   className="input-heritage text-sm flex-1"
                 />
                 <button
                   type="submit"
                   disabled={sending || !newText.trim()}
-                  className="btn-primary text-sm px-5"
+                  className="btn-primary !px-4 !py-2 shrink-0"
+                  aria-label={t('messages.sendAria')}
                 >
-                  <Send className="w-4 h-4 text-brass" />
-                  <span className="hidden sm:inline">Send</span>
+                  <Send className="w-4 h-4" />
                 </button>
               </form>
+              {messageError && (
+                <p className="px-4 pb-3 text-xs text-terracotta" role="alert">{messageError}</p>
+              )}
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-charcoal-muted">
-              <MessageSquare className="w-12 h-12 text-brass/40 mb-3" />
-              <p className="font-serif font-bold text-base text-walnut">Select a conversation to start chatting</p>
-              <p className="text-xs text-charcoal-muted mt-1">Connect directly with verified landlords and renters</p>
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-muted">
+              <MessageSquare className="w-12 h-12 text-sand mb-3" />
+              <p className="font-sans font-bold text-base text-walnut">{t('messages.selectConversationTitle')}</p>
+              <p className="text-xs max-w-sm mt-1">
+                {t('messages.selectConversationDesc')}
+              </p>
             </div>
           )}
         </div>
       </div>
     </div>
+  </div>
   );
 }
 

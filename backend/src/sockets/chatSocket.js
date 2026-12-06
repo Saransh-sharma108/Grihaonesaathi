@@ -8,21 +8,40 @@ export function setupSocketIO(io) {
   // 1. Handshake Authentication Middleware
   io.use((socket, next) => {
     try {
-      const token = socket.handshake.auth?.token || socket.handshake.headers?.authorization?.replace('Bearer ', '');
+      const cookieHeader = socket.handshake.headers?.cookie || '';
+      const accessCookie = cookieHeader.split(';')
+        .map((part) => part.trim())
+        .find((part) => part.startsWith('access_token='));
+      const cookieToken = accessCookie ? decodeURIComponent(accessCookie.slice('access_token='.length)) : null;
+      const token = socket.handshake.auth?.token
+        || socket.handshake.headers?.authorization?.replace('Bearer ', '')
+        || cookieToken;
       if (!token) {
         return next(new Error('Authentication token required'));
       }
 
       const decoded = jwt.verify(token, config.jwt.secret);
-      const user = db.prepare('SELECT id, email, full_name, active_role FROM users WHERE id = ?').get(decoded.id);
+      if (!decoded.sid) {
+        return next(new Error('Session is invalid'));
+      }
+      const session = db.prepare(`
+        SELECT id FROM auth_sessions
+        WHERE id = ? AND user_id = ? AND revoked_at IS NULL AND expires_at > ?
+      `).get(decoded.sid, decoded.id, new Date().toISOString());
+      const user = db.prepare(`
+        SELECT id, email, full_name, active_role, is_active, is_suspended
+        FROM users WHERE id = ?
+      `).get(decoded.id);
 
-      if (!user) {
+      if (!session || !user || !user.is_active || user.is_suspended) {
         return next(new Error('User not found'));
       }
 
+      delete user.is_active;
+      delete user.is_suspended;
       socket.user = user;
       next();
-    } catch (err) {
+    } catch {
       next(new Error('Invalid socket authentication token'));
     }
   });
@@ -30,7 +49,7 @@ export function setupSocketIO(io) {
   // 2. Connection Handler
   io.on('connection', (socket) => {
     const userId = socket.user.id;
-    logger.info(`User connected to Socket.IO: ${socket.user.email} (${socket.id})`);
+    logger.info(`User connected to Socket.IO: ${userId}`);
 
     // Join personal user notification room
     socket.join(`user:${userId}`);
@@ -87,7 +106,7 @@ export function setupSocketIO(io) {
     });
 
     socket.on('disconnect', () => {
-      logger.info(`User disconnected: ${socket.user.email}`);
+      logger.info(`User disconnected: ${userId}`);
     });
   });
 }
